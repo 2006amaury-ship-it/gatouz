@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C2136">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DERJA">
+<title>DERJA — Tunisien</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Outfit:wght@300..700&display=swap');
+:root{
+  --night:#0C2136;--night2:#123049;--card:#16334F;--card2:#1D3E5F;--line:#28496B;
+  --chaux:#F4EDDF;--dim:#9FB4C6;--bleu:#3E9BDD;--bleudeep:#2B6FA8;
+  --harissa:#E4573D;--menthe:#3FC98C;--jasmin:#F2C64B;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--night);color:var(--chaux);font-family:'Outfit',system-ui,sans-serif;padding-bottom:95px;min-height:100vh}
+button{font-family:inherit;border:none;cursor:pointer}
+.fd{font-family:'Bricolage Grotesque',sans-serif}
+.wrap{max-width:440px;margin:0 auto;padding:0 20px}
+/* header */
+#hdr{position:sticky;top:0;z-index:40;background:var(--night);border-bottom:1px solid var(--line);padding:14px 20px 10px;padding-top:calc(14px + env(safe-area-inset-top))}
+#hdr .row{display:flex;align-items:center;justify-content:space-between;max-width:440px;margin:0 auto}
+#hdr h1{margin:0;font-size:22px;font-weight:800}
+#hdr h1 span{color:var(--bleu)}
+.stats{display:flex;gap:14px;align-items:center;font-weight:700}
+.linkish{background:none;color:var(--dim);font-size:13px;text-decoration:underline;padding:0}
+.bar{height:8px;border-radius:99px;background:var(--card);overflow:hidden;margin-top:8px;max-width:440px;margin-left:auto;margin-right:auto}
+.bar>div{height:100%;background:var(--jasmin);transition:width .3s}
+.goaltxt{color:var(--dim);font-size:12px;margin:4px auto 0;max-width:440px}
+/* boutons */
+.btn{display:block;width:100%;padding:16px;border-radius:18px;font-weight:800;font-size:18px;font-family:'Bricolage Grotesque',sans-serif;color:#0B1B2C;background:var(--bleu);box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .08s}
+.btn:active{transform:scale(.96)}
+.btn.green{background:var(--menthe)}
+.btn.red{background:var(--harissa);color:var(--chaux)}
+.btn:disabled{background:var(--line);color:var(--dim);box-shadow:none}
+/* portes */
+.door{display:block;width:100%;text-align:left;padding:30px 20px 18px;border-radius:130px 130px 20px 20px;background:var(--card);border:2px solid var(--line);box-shadow:inset 0 0 0 6px rgba(62,155,221,.08),0 6px 0 rgba(0,0,0,.3);margin-bottom:20px;color:var(--chaux);transition:transform .08s}
+.door:active{transform:scale(.97)}
+.door.locked{opacity:.5;background:var(--night2);box-shadow:none}
+.door.done{background:var(--bleudeep);border-color:var(--bleu)}
+.door.odd{margin-left:32px}
+.door.even{margin-right:32px}
+.door .top{display:flex;align-items:center;gap:12px}
+.door .emoji{font-size:30px}
+.door .t{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:21px}
+.door .s{color:var(--dim);font-size:13px}
+.door .prog{height:8px;border-radius:99px;background:var(--night);overflow:hidden;margin-top:12px}
+.door .prog>div{height:100%;background:var(--menthe)}
+.door .cnt{color:var(--dim);font-size:12px;margin-top:4px}
+/* cartes / options */
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.opt{display:block;width:100%;text-align:left;padding:16px;border-radius:18px;background:var(--card);border:2px solid var(--line);color:var(--chaux);font-size:17px;margin-bottom:12px;transition:transform .08s}
+.opt:active{transform:scale(.97)}
+.opt.good{background:rgba(63,201,140,.15);border-color:var(--menthe)}
+.opt.bad{background:rgba(228,87,61,.15);border-color:var(--harissa)}
+.chip{padding:9px 13px;border-radius:13px;background:var(--card);border:1px solid var(--line);color:var(--chaux);font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:16px;transition:transform .08s}
+.chip:active{transform:scale(.9)}
+.chip.sel{background:var(--bleudeep);border-color:var(--bleudeep)}
+.chipzone{min-height:64px;padding:12px;border-radius:18px;background:var(--night2);border:2px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.spk{width:40px;height:40px;border-radius:99px;background:var(--bleudeep);color:var(--chaux);font-size:17px;flex:none;transition:transform .08s}
+.spk:active{transform:scale(.85)}
+/* feedback */
+#fb{position:fixed;bottom:0;left:0;right:0;padding:18px 20px 30px;z-index:50}
+#fb.ok{background:#123B2C;border-top:3px solid var(--menthe)}
+#fb.ko{background:#3D1712;border-top:3px solid var(--harissa)}
+#fb .in{max-width:440px;margin:0 auto}
+#fb .ttl{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px}
+/* session top */
+.sesstop{display:flex;align-items:center;gap:12px;padding:18px 20px 0;max-width:440px;margin:0 auto}
+.sesstop .x{background:none;color:var(--dim);font-size:22px;padding:4px}
+.sesstop .bar{flex:1;height:12px;margin:0;background:var(--card)}
+.sesstop .bar>div{background:var(--menthe)}
+/* nav */
+#nav{position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;justify-content:space-around;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:var(--night2);border-top:1px solid var(--line)}
+#nav button{background:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--dim);font-size:11px;padding:0 10px}
+#nav button .i{font-size:22px;filter:grayscale(80%);opacity:.55}
+#nav button.on{color:var(--bleu);font-weight:700}
+#nav button.on .i{filter:none;opacity:1}
+/* chat */
+.msg{max-width:78%;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:15px;white-space:pre-wrap;margin-bottom:10px;line-height:1.4}
+.msg.me{margin-left:auto;background:var(--bleudeep)}
+.trad{color:var(--dim);font-size:13px}
+#talkbar{position:fixed;bottom:calc(64px + env(safe-area-inset-bottom));left:0;right:0;padding:8px 16px;display:flex;gap:8px;max-width:440px;margin:0 auto;z-index:39}
+#talkbar input{flex:1;padding:13px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--chaux);font-family:inherit;font-size:15px;outline:none}
+#talkbar button{padding:0 20px;border-radius:16px;background:var(--bleu);color:#0B1B2C;font-weight:800;font-size:17px}
+/* modal */
+#modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#modal .box{width:100%;max-width:440px;background:var(--night2);border-radius:24px 24px 0 0;padding:24px 24px 40px;max-height:85vh;overflow-y:auto}
+.srow{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.srow .k{background:var(--bleudeep);border-radius:12px;padding:4px 12px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px}
+/* réglages */
+select,input[type=text],input[type=password]{width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--night2);color:var(--chaux);font-family:inherit;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--bleu)}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.stat .l{color:var(--dim);font-size:13px}
+.stat .v{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+details{background:var(--night2);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--dim);font-size:13px;margin-top:10px}
+details summary{color:var(--chaux);cursor:pointer}
+.h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px;margin:20px 0 4px}
+.sub{color:var(--dim);font-size:14px;margin:0 0 6px}
+.mut{color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<div id="root"></div>
+<div id="navholder"></div>
+
+<script>
+/* ============ DONNÉES ============ */
+const UNITS=[
+ {id:"u1",name:"Aslema !",sub:"Salutations",emoji:"👋",items:[
+  {i:"u1a",tn:"3aslema",fr:"Salut / Bonjour",ar:"عسلامة",ph:"ass-lé-ma"},
+  {i:"u1b",tn:"Labès ?",fr:"Ça va ?",ar:"لاباس؟",ph:"la-bès"},
+  {i:"u1c",tn:"Labès, l7amdoulah",fr:"Ça va, Dieu merci",ar:"لاباس الحمد لله",ph:"la-bès, l-ham-dou-lah"},
+  {i:"u1d",tn:"Sbe7 el khir",fr:"Bonjour (le matin)",ar:"صباح الخير",ph:"sbah el khir"},
+  {i:"u1e",tn:"Mse el khir",fr:"Bonsoir",ar:"مساء الخير",ph:"msé el khir"},
+  {i:"u1f",tn:"Bislema",fr:"Au revoir",ar:"بالسلامة",ph:"bi-slé-ma"},
+  {i:"u1g",tn:"Tesba7 3la khir",fr:"Bonne nuit",ar:"تصبح على خير",ph:"tes-bah a-la khir"},
+  {i:"u1h",tn:"Y3aychek",fr:"S'il te plaît / Merci (politesse)",ar:"يعيشك",ph:"y-aï-chek"},
+  {i:"u1i",tn:"Semma7ni",fr:"Excuse-moi / Pardon",ar:"سامحني",ph:"sem-mah-ni"},
+  {i:"u1j",tn:"Chokran",fr:"Merci",ar:"شكرا",ph:"chok-rane"}]},
+ {id:"u2",name:"Esmi...",sub:"Se présenter",emoji:"🙋",items:[
+  {i:"u2a",tn:"Esmi Amaury",fr:"Je m'appelle Amaury",ar:"اسمي أموري",ph:"es-mi"},
+  {i:"u2b",tn:"Chnowa esmek ?",fr:"Comment tu t'appelles ?",ar:"شنوة اسمك؟",ph:"ch-no-wa es-mek"},
+  {i:"u2c",tn:"Ena men França",fr:"Je viens de France",ar:"أنا من فرنسا",ph:"é-na men fran-sa"},
+  {i:"u2d",tn:"W enti ?",fr:"Et toi ?",ar:"وانتي؟",ph:"ou en-ti"},
+  {i:"u2e",tn:"Na9ra fi Prague",fr:"J'étudie à Prague",ar:"نقرا في براغ",ph:"nak-ra fi prag"},
+  {i:"u2f",tn:"Ma nefhemch",fr:"Je ne comprends pas",ar:"ما نفهمش",ph:"ma nef-hemch"},
+  {i:"u2g",tn:"Tnajem t3awed ?",fr:"Tu peux répéter ?",ar:"تنجم تعاود؟",ph:"t-na-jem ta-wed"},
+  {i:"u2h",tn:"Na7ki chwaya tounsi",fr:"Je parle un peu tunisien",ar:"نحكي شوية تونسي",ph:"nah-ki chwa-ya toun-si"},
+  {i:"u2i",tn:"Chwaya bechwaya",fr:"Petit à petit",ar:"شوية بشوية",ph:"chwa-ya bech-wa-ya"},
+  {i:"u2j",tn:"Fhemt !",fr:"J'ai compris !",ar:"فهمت",ph:"fhemt"}]},
+ {id:"u3",name:"Behi !",sub:"Les essentiels",emoji:"🔑",items:[
+  {i:"u3a",tn:"Ey",fr:"Oui",ar:"أي",ph:"èy"},
+  {i:"u3b",tn:"Le",fr:"Non",ar:"لا",ph:"lé"},
+  {i:"u3c",tn:"Behi",fr:"D'accord / C'est bon",ar:"باهي",ph:"bé-hi"},
+  {i:"u3d",tn:"Barcha",fr:"Beaucoup",ar:"برشة",ph:"bar-cha"},
+  {i:"u3e",tn:"Chwaya",fr:"Un peu",ar:"شوية",ph:"chwa-ya"},
+  {i:"u3f",tn:"Chnowa ?",fr:"Quoi ?",ar:"شنوة؟",ph:"ch-no-wa"},
+  {i:"u3g",tn:"Win ?",fr:"Où ?",ar:"وين؟",ph:"ouine"},
+  {i:"u3h",tn:"Kifech ?",fr:"Comment ?",ar:"كيفاش؟",ph:"ki-fèch"},
+  {i:"u3i",tn:"9addech ?",fr:"Combien ?",ar:"قداش؟",ph:"kad-dèch"},
+  {i:"u3j",tn:"Chkoun ?",fr:"Qui ?",ar:"شكون؟",ph:"ch-koun"},
+  {i:"u3k",tn:"3lech ?",fr:"Pourquoi ?",ar:"علاش؟",ph:"a-lèch"},
+  {i:"u3l",tn:"Fama",fr:"Il y a",ar:"فمة",ph:"fem-ma"}]},
+ {id:"u4",name:"Zouz !",sub:"Les nombres",emoji:"🔢",items:[
+  {i:"u4a",tn:"We7ed",fr:"Un (1)",ar:"واحد",ph:"wa-hed"},
+  {i:"u4b",tn:"Zouz",fr:"Deux (2)",ar:"زوز",ph:"zouz"},
+  {i:"u4c",tn:"Tletha",fr:"Trois (3)",ar:"ثلاثة",ph:"tlé-tha"},
+  {i:"u4d",tn:"Arb3a",fr:"Quatre (4)",ar:"أربعة",ph:"ar-ba"},
+  {i:"u4e",tn:"Khamsa",fr:"Cinq (5)",ar:"خمسة",ph:"kham-sa"},
+  {i:"u4f",tn:"Setta",fr:"Six (6)",ar:"ستة",ph:"set-ta"},
+  {i:"u4g",tn:"Seb3a",fr:"Sept (7)",ar:"سبعة",ph:"seb-a"},
+  {i:"u4h",tn:"Themnia",fr:"Huit (8)",ar:"ثمنية",ph:"them-nia"},
+  {i:"u4i",tn:"Tes3a",fr:"Neuf (9)",ar:"تسعة",ph:"tes-a"},
+  {i:"u4j",tn:"3achra",fr:"Dix (10)",ar:"عشرة",ph:"ach-ra"},
+  {i:"u4k",tn:"3echrin",fr:"Vingt (20)",ar:"عشرين",ph:"ech-rine"},
+  {i:"u4l",tn:"Mia",fr:"Cent (100)",ar:"مية",ph:"mia"}]},
+ {id:"u5",name:"9ahwa",sub:"Au café / restau",emoji:"☕",items:[
+  {i:"u5a",tn:"N7eb 9ahwa",fr:"Je veux un café",ar:"نحب قهوة",ph:"n-heb kah-wa"},
+  {i:"u5b",tn:"Te b n3na3",fr:"Un thé à la menthe",ar:"تاي بالنعناع",ph:"té b-na-na"},
+  {i:"u5c",tn:"A3tini dabouza ma",fr:"Donne-moi une bouteille d'eau",ar:"أعطيني دبوزة ماء",ph:"a-ti-ni da-bou-za ma"},
+  {i:"u5d",tn:"El 7seb y3aychek",fr:"L'addition s'il te plaît",ar:"الحساب يعيشك",ph:"el h-seb y-aï-chek"},
+  {i:"u5e",tn:"Bnin !",fr:"C'est délicieux !",ar:"بنين",ph:"b-nine"},
+  {i:"u5f",tn:"Ena ji3an",fr:"J'ai faim",ar:"أنا جيعان",ph:"é-na ji-ane"},
+  {i:"u5g",tn:"Ena 3atchan",fr:"J'ai soif",ar:"أنا عطشان",ph:"é-na at-chane"},
+  {i:"u5h",tn:"Khobz",fr:"Du pain",ar:"خبز",ph:"khobz"},
+  {i:"u5i",tn:"Chnowa fama ?",fr:"Qu'est-ce qu'il y a ? (au menu)",ar:"شنوة فمة؟",ph:"ch-no-wa fem-ma"},
+  {i:"u5j",tn:"7ar !",fr:"C'est piquant !",ar:"حار",ph:"harr"}]},
+ {id:"u6",name:"B9addech ?",sub:"Au souk : marchander",emoji:"🧺",items:[
+  {i:"u6a",tn:"B9addech ?",fr:"C'est combien ?",ar:"بقداش؟",ph:"b-kad-dèch"},
+  {i:"u6b",tn:"Ghali barcha !",fr:"C'est trop cher !",ar:"غالي برشة",ph:"rha-li bar-cha"},
+  {i:"u6c",tn:"Na9asli chwaya",fr:"Baisse-moi un peu le prix",ar:"نقصلي شوية",ph:"nak-kas-li chwa-ya"},
+  {i:"u6d",tn:"Flous",fr:"L'argent",ar:"فلوس",ph:"flouss"},
+  {i:"u6e",tn:"Dinar",fr:"Un dinar",ar:"دينار",ph:"di-nar"},
+  {i:"u6f",tn:"N7eb nechri",fr:"Je veux acheter",ar:"نحب نشري",ph:"n-heb nech-ri"},
+  {i:"u6g",tn:"El souk",fr:"Le marché",ar:"السوق",ph:"el souk"},
+  {i:"u6h",tn:"Rkhis",fr:"Pas cher",ar:"رخيص",ph:"r-khiss"},
+  {i:"u6i",tn:"Ekher kelma ?",fr:"Dernier prix ? (dernier mot)",ar:"آخر كلمة؟",ph:"é-kher kel-ma"},
+  {i:"u6j",tn:"Behi, nekhou",fr:"OK, je le prends",ar:"باهي ناخو",ph:"bé-hi né-khou"}]},
+ {id:"u7",name:"Toul !",sub:"Se déplacer",emoji:"🚕",items:[
+  {i:"u7a",tn:"Win el taxi ?",fr:"Où est le taxi ?",ar:"وين التاكسي؟",ph:"ouine el tak-si"},
+  {i:"u7b",tn:"N7eb nemchi l",fr:"Je veux aller à...",ar:"نحب نمشي ل",ph:"n-heb nem-chi l"},
+  {i:"u7c",tn:"9rib",fr:"Proche",ar:"قريب",ph:"krib"},
+  {i:"u7d",tn:"B3id",fr:"Loin",ar:"بعيد",ph:"b-ide"},
+  {i:"u7e",tn:"3al imin",fr:"À droite",ar:"على اليمين",ph:"al i-mine"},
+  {i:"u7f",tn:"3al isar",fr:"À gauche",ar:"على اليسار",ph:"al i-sar"},
+  {i:"u7g",tn:"Toul",fr:"Tout droit",ar:"طول",ph:"toul"},
+  {i:"u7h",tn:"Wa9ef houni",fr:"Arrête-toi ici",ar:"وقف هوني",ph:"wak-kef hou-ni"},
+  {i:"u7i",tn:"El b7ar",fr:"La mer / la plage",ar:"البحر",ph:"el b-har"},
+  {i:"u7j",tn:"El mataar",fr:"L'aéroport",ar:"المطار",ph:"el ma-tar"}]},
+ {id:"u8",name:"El 3ayla",sub:"La famille & les gens",emoji:"👨‍👩‍👧",items:[
+  {i:"u8a",tn:"El 3ayla",fr:"La famille",ar:"العايلة",ph:"el aï-la"},
+  {i:"u8b",tn:"Ommi",fr:"Ma mère",ar:"أمي",ph:"om-mi"},
+  {i:"u8c",tn:"Bouya",fr:"Mon père",ar:"بويا",ph:"bou-ya"},
+  {i:"u8d",tn:"Khouya",fr:"Mon frère",ar:"خويا",ph:"khou-ya"},
+  {i:"u8e",tn:"Okhti",fr:"Ma sœur",ar:"أختي",ph:"okh-ti"},
+  {i:"u8f",tn:"Jeddi",fr:"Mon grand-père",ar:"جدي",ph:"jed-di"},
+  {i:"u8g",tn:"Sa7bi",fr:"Mon pote",ar:"صاحبي",ph:"sah-bi"},
+  {i:"u8h",tn:"Weld",fr:"Un garçon",ar:"ولد",ph:"weld"},
+  {i:"u8i",tn:"Tofla",fr:"Une fille",ar:"طفلة",ph:"tof-la"},
+  {i:"u8j",tn:"El 3bed",fr:"Les gens",ar:"العباد",ph:"el é-bed"}]},
+ {id:"u9",name:"Mela !",sub:"Réagir comme un Tunisien",emoji:"🔥",items:[
+  {i:"u9a",tn:"Inchallah",fr:"Si Dieu veut / J'espère",ar:"إن شاء الله",ph:"in-cha-lah"},
+  {i:"u9b",tn:"Mela !",fr:"Carrément ! / Bien sûr !",ar:"مالا",ph:"mé-la"},
+  {i:"u9c",tn:"Yezzi !",fr:"Ça suffit !",ar:"يزي",ph:"yez-zi"},
+  {i:"u9d",tn:"Ma3lich",fr:"C'est pas grave",ar:"معليش",ph:"ma-lich"},
+  {i:"u9e",tn:"Sa77a !",fr:"Bravo ! / Bien joué !",ar:"صحة",ph:"sah-ha"},
+  {i:"u9f",tn:"Ya3tik el sa77a",fr:"Merci beaucoup (que Dieu te donne la santé)",ar:"يعطيك الصحة",ph:"ya-tik el sah-ha"},
+  {i:"u9g",tn:"Ena fer7an",fr:"Je suis content",ar:"أنا فرحان",ph:"é-na fer-hane"},
+  {i:"u9h",tn:"Ena t3ebt",fr:"Je suis fatigué",ar:"أنا تعبت",ph:"é-na t-ebt"},
+  {i:"u9i",tn:"Rabbi ysahel",fr:"Bon courage (que Dieu facilite)",ar:"ربي يسهل",ph:"rab-bi y-sa-hel"},
+  {i:"u9j",tn:"Mouch mochkla",fr:"Pas de problème",ar:"موش مشكلة",ph:"mouch moch-k-la"}]},
+ {id:"u10",name:"3awenni !",sub:"Survie & SOS",emoji:"🆘",items:[
+  {i:"u10a",tn:"3awenni y3aychek",fr:"Aide-moi s'il te plaît",ar:"عاوني يعيشك",ph:"a-wen-ni y-aï-chek"},
+  {i:"u10b",tn:"Dho3t",fr:"Je suis perdu",ar:"ضعت",ph:"dho-ott"},
+  {i:"u10c",tn:"Win el twalet ?",fr:"Où sont les toilettes ?",ar:"وين التواليت؟",ph:"ouine el twa-lett"},
+  {i:"u10d",tn:"Ena mridh",fr:"Je suis malade",ar:"أنا مريض",ph:"é-na m-ridh"},
+  {i:"u10e",tn:"El sbitar",fr:"L'hôpital",ar:"السبيطار",ph:"el s-bi-tar"},
+  {i:"u10f",tn:"El dar",fr:"La maison",ar:"الدار",ph:"el dar"},
+  {i:"u10g",tn:"Ta7ki françè ?",fr:"Tu parles français ?",ar:"تحكي فرنساوي؟",ph:"tah-ki fran-sè"},
+  {i:"u10h",tn:"Ma n7ebech",fr:"Je ne veux pas",ar:"ما نحبش",ph:"ma n-heb-bech"},
+  {i:"u10i",tn:"Chwaya ma",fr:"Un peu d'eau",ar:"شوية ماء",ph:"chwa-ya ma"},
+  {i:"u10j",tn:"Kol chay behi",fr:"Tout va bien",ar:"كل شيء باهي",ph:"kol chay bé-hi"}]}
+];
+const ALL=UNITS.flatMap(u=>u.items);
+const byId={};ALL.forEach(x=>byId[x.i]=x);
+const INTERVALS=[0,1,3,7,15,30],GOAL=20;
+
+/* ============ UTILS ============ */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const sample=(a,n)=>shuffle(a).slice(0,n);
+const localDate=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+
+/* ============ ÉTAT (localStorage) ============ */
+let state,settings,talk,tab="learn",session=null;
+function load(){
+ try{state=JSON.parse(localStorage.getItem("derja-state"))}catch(e){}
+ if(!state)state={xp:0,streak:0,lastGoalDay:null,day:localDate(),dayXp:0,srs:{},firstRun:true};
+ try{settings=JSON.parse(localStorage.getItem("derja-settings"))}catch(e){}
+ if(!settings)settings={voiceURI:"",rate:0.8,apiKey:""};
+ try{talk=JSON.parse(localStorage.getItem("derja-talk"))||[]}catch(e){talk=[]}
+ rollDay();
+}
+function rollDay(){const t=localDate();if(state.day!==t){state.day=t;state.dayXp=0;saveState()}}
+function saveState(){localStorage.setItem("derja-state",JSON.stringify(state))}
+function saveSettings(){localStorage.setItem("derja-settings",JSON.stringify(settings))}
+function saveTalk(){localStorage.setItem("derja-talk",JSON.stringify(talk.slice(-40)))}
+
+const today=()=>localDate(),yest=()=>localDate(-1);
+const streakLive=()=>(state.lastGoalDay===today()||state.lastGoalDay===yest())?state.streak:0;
+const learnedItems=()=>Object.keys(state.srs).map(i=>byId[i]).filter(Boolean);
+const dueItems=()=>learnedItems().filter(it=>state.srs[it.i].due<=today());
+const learnedInUnit=u=>u.items.filter(it=>state.srs[it.i]).length;
+const unitUnlocked=k=>k===0||learnedInUnit(UNITS[k-1])===UNITS[k-1].items.length;
+function awardXp(a){rollDay();state.xp+=a;state.dayXp+=a;
+ if(state.dayXp>=GOAL&&state.lastGoalDay!==today()){state.streak=state.lastGoalDay===yest()?state.streak+1:1;state.lastGoalDay=today()}
+ saveState()}
+
+/* ============ VOIX ============ */
+let voices=[];
+function loadVoices(){
+ if(!("speechSynthesis" in window))return;
+ voices=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));
+ if(tab==="me"&&!session)render();
+}
+if("speechSynthesis" in window){speechSynthesis.onvoiceschanged=loadVoices;loadVoices();setTimeout(loadVoices,600)}
+function scoreVoice(v){let s=0;const n=(v.name||"").toLowerCase();
+ if(/natural|neural|premium|enhanced|wavenet/.test(n))s+=4;
+ if(/majed|laila|hamed|salma|hoda|zariyah|amina/.test(n))s+=2;
+ if(/google|microsoft.*online/.test(n))s+=2;
+ if(v.localService===false)s+=1;return s}
+function currentVoice(){
+ if(settings.voiceURI){const v=voices.find(v=>v.voiceURI===settings.voiceURI);if(v)return v}
+ return [...voices].sort((a,b)=>scoreVoice(b)-scoreVoice(a))[0]||null}
+function speak(ar){
+ const v=currentVoice();if(!v)return;
+ try{speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(ar);
+  u.voice=v;u.lang=v.lang;u.rate=Number(settings.rate)||0.8;u.pitch=1;
+  speechSynthesis.speak(u);
+ }catch(e){}}
+const hasVoice=()=>voices.length>0;
+
+/* ============ EXERCICES ============ */
+function mkMCQ(item,dir){
+ const correct=dir==="fr"?item.fr:item.tn;
+ const seen=new Set([correct]),ds=[];
+ for(const x of shuffle(ALL.filter(x=>x.i!==item.i))){
+  const v=dir==="fr"?x.fr:x.tn;
+  if(!seen.has(v)){seen.add(v);ds.push(v)}
+  if(ds.length===3)break}
+ return{t:"mcq",dir,item,options:shuffle([correct,...ds]).map(o=>({label:o,ok:o===correct}))}}
+function mkBuild(item){
+ const words=item.tn.split(" ");
+ if(words.length<2)return mkMCQ(item,"tn");
+ const pool=[...new Set(ALL.filter(x=>x.i!==item.i).flatMap(x=>x.tn.split(" ")).filter(w=>!words.includes(w)))];
+ const chips=shuffle([...words,...sample(pool,Math.min(3,pool.length))]).map((w,ix)=>({w,ix}));
+ return{t:"build",item,chips,answer:words.join(" ")}}
+
+/* ============ APP (actions) ============ */
+const APP={};
+APP.setTab=t=>{tab=t;session=null;render()};
+APP.showSounds=()=>{$("modal")?.remove();document.body.insertAdjacentHTML("beforeend",soundsModal())};
+APP.closeModal=()=>{$("modal")?.remove();if(state.firstRun){state.firstRun=false;saveState()}};
+
+APP.startLesson=k=>{
+ const u=UNITS[k];
+ const fresh=u.items.filter(it=>!state.srs[it.i]).slice(0,5);
+ const warm=sample(u.items.filter(it=>state.srs[it.i]),3);
+ let q=[];
+ fresh.forEach(it=>{q.push({t:"flash",item:it});q.push(mkMCQ(it,"fr"))});
+ q=q.concat(shuffle([
+  ...fresh.map(it=>Math.random()<0.5?mkBuild(it):mkMCQ(it,"tn")),
+  ...warm.map(it=>mkMCQ(it,Math.random()<0.5?"fr":"tn"))]));
+ session={mode:"lesson",queue:q,idx:0,answered:0,mistakes:0,results:{},newIds:fresh.map(f=>f.i),chips:[],picked:null,feedback:null,finished:false,xp:0};
+ render()};
+APP.startReview=()=>{
+ const due=sample(dueItems(),12);
+ session={mode:"review",queue:due.map(it=>Math.random()<0.35?mkBuild(it):mkMCQ(it,Math.random()<0.5?"fr":"tn")),
+  idx:0,answered:0,mistakes:0,results:{},newIds:[],chips:[],picked:null,feedback:null,finished:false,xp:0};
+ render()};
+APP.quit=()=>{session=null;render()};
+
+function record(id,ok){if(session.results[id]===false)return;session.results[id]=ok}
+function check(ok,correct){
+ const ex=session.queue[session.idx];
+ session.feedback={ok,correct};record(ex.item.i,ok);
+ if(!ok){session.mistakes++;if(!ex.retry)session.queue.push({...ex,retry:true,options:ex.options?shuffle(ex.options):undefined})}
+ else if(hasVoice())speak(ex.item.ar);
+ render()}
+APP.pick=k=>{const ex=session.queue[session.idx];session.picked=k;
+ check(ex.options[k].ok,ex.dir==="fr"?ex.item.fr:ex.item.tn)};
+APP.chipAdd=ix=>{const ex=session.queue[session.idx];const c=ex.chips.find(c=>c.ix===ix);
+ if(c&&!session.chips.find(x=>x.ix===ix)){session.chips.push(c);render()}};
+APP.chipRm=ix=>{session.chips=session.chips.filter(c=>c.ix!==ix);render()};
+APP.verify=()=>{const ex=session.queue[session.idx];
+ check(session.chips.map(c=>c.w).join(" ")===ex.answer,ex.answer)};
+APP.next=()=>{
+ session.feedback=null;session.picked=null;session.chips=[];session.answered++;
+ if(session.idx+1>=session.queue.length){
+  session.finished=true;
+  const okCount=Object.values(session.results).filter(Boolean).length;
+  session.xp=session.mode==="lesson"?10+2*session.newIds.length+(session.mistakes===0?5:0):5+okCount;
+ }else session.idx++;
+ render()};
+APP.closeSession=()=>{
+ const s=session;
+ if(s.mode==="lesson"){
+  s.newIds.forEach(id=>{state.srs[id]={b:1,due:localDate(1)}});
+  Object.entries(s.results).forEach(([id,ok])=>{
+   if(!s.newIds.includes(id)&&state.srs[id]){
+    const b=ok?Math.min(state.srs[id].b+1,5):1;
+    state.srs[id]={b,due:localDate(INTERVALS[b])}}});
+ }else{
+  Object.entries(s.results).forEach(([id,ok])=>{
+   if(state.srs[id]){const b=ok?Math.min(state.srs[id].b+1,5):1;
+    state.srs[id]={b,due:localDate(INTERVALS[b])}}});
+ }
+ awardXp(s.xp);session=null;render()};
+
+APP.speakItem=i=>{const it=byId[i];if(it)speak(it.ar)};
+APP.testVoice=()=>speak("عسلامة، شنية أحوالك؟");
+APP.setVoice=v=>{settings.voiceURI=v;saveSettings()};
+APP.setRate=v=>{settings.rate=Number(v);saveSettings();const l=$("ratelbl");if(l)l.textContent=Number(v).toFixed(2)};
+APP.setKey=v=>{settings.apiKey=v.trim();saveSettings()};
+APP.reset=()=>{if(confirm("Tout effacer (XP, streak, progression, chat) ?")){
+ localStorage.removeItem("derja-state");localStorage.removeItem("derja-talk");
+ state={xp:0,streak:0,lastGoalDay:null,day:localDate(),dayXp:0,srs:{},firstRun:false};talk=[];render()}};
+
+/* ============ SAMI (API Anthropic, clé perso) ============ */
+let busy=false;
+APP.send=async()=>{
+ const inp=$("talkInput");const text=(inp?.value||"").trim();
+ if(!text||busy)return;
+ if(!settings.apiKey){
+  talk.push({role:"user",content:text},{role:"assistant",content:"Semma7ni ! Pour que je réponde sur le site, ajoute ta clé API Anthropic dans l'onglet Enti 🇹🇳 (section Sami). (console.anthropic.com → API keys)"});
+  saveTalk();render();return}
+ talk.push({role:"user",content:text});busy=true;saveTalk();render();
+ const vocab=learnedItems().slice(0,60).map(x=>x.tn+" = "+x.fr).join(" | ");
+ const system="Tu es Sami, un jeune tunisien de Tunis, chaleureux et marrant. Tu fais pratiquer le tunisien PARLÉ à ton ami français Yamaru, débutant complet.\nRègles strictes :\n- Réponds d'abord en tunisien écrit en lettres latines (style SMS tunisien avec 3, 7, 9), PUIS la traduction française entre parenthèses juste en dessous.\n- Messages très courts : 1 à 2 phrases max, vocabulaire ultra simple de débutant.\n- S'il écrit en français, encourage-le à réessayer en tunisien mais réponds quand même.\n- S'il fait une erreur en tunisien, corrige gentiment en une ligne commençant par ✏️.\n- Termine toujours par une petite question simple pour relancer.\n- Utilise en priorité ce vocabulaire qu'il connaît déjà : "+(vocab||"salutations de base");
+ try{
+  const res=await fetch("https://api.anthropic.com/v1/messages",{
+   method:"POST",
+   headers:{"content-type":"application/json","x-api-key":settings.apiKey,
+    "anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+   body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:800,system,
+    messages:talk.filter(m=>m.role==="user"||m.role==="assistant").slice(-16).map(m=>({role:m.role,content:m.content}))})});
+  const data=await res.json();
+  if(data.error)throw new Error(data.error.message||"API error");
+  const reply=(data.content||[]).filter(c=>c.type==="text").map(c=>c.text).join("\n").trim();
+  talk.push({role:"assistant",content:reply||"Semma7ni, ma fhemtech… réessaie !"});
+ }catch(e){
+  talk.push({role:"assistant",content:"Sami ma yjawebch 😅 ("+(e.message||"erreur réseau")+")"});
+ }
+ busy=false;saveTalk();render()};
+
+/* ============ RENDUS ============ */
+function header(){
+ const pct=Math.min(100,Math.round(state.dayXp/GOAL*100));
+ $("hdr").innerHTML=`
+  <div class="row">
+   <h1 class="fd">DERJA<span>.</span></h1>
+   <div class="stats">
+    <button class="linkish" onclick="APP.showSounds()">3·7·9 ?</button>
+    <span style="color:${streakLive()>0?"var(--jasmin)":"var(--dim)"}" class="fd">🔥 ${streakLive()}</span>
+    <span style="color:var(--jasmin)" class="fd">⭐ ${state.xp}</span>
+   </div>
+  </div>
+  <div class="bar"><div style="width:${pct}%"></div></div>
+  <div class="goaltxt">Objectif du jour : ${state.dayXp}/${GOAL} XP ${state.lastGoalDay===today()?"· validé ✅":""}</div>`;
+ $("hdr").style.display=session?"none":"block";
+}
+function nav(){
+ $("navholder").innerHTML=session?"":`<div id="nav">
+  ${[["learn","🚪","Portes"],["review","🧠","Réviser"],["talk","💬","Sami"],["me","🇹🇳","Enti"]]
+   .map(([id,ic,lb])=>`<button class="${tab===id?"on":""}" onclick="APP.setTab('${id}')"><span class="i">${ic}</span>${lb}</button>`).join("")}
+ </div>`;
+}
+
+function renderLearn(){
+ return `<div class="wrap">
+  <div class="h2" style="margin-top:22px">3aslema Yamaru 👋</div>
+  <p class="sub">La rue des portes bleues — une porte = une famille d'expressions.</p>
+  <div style="margin-top:20px">
+  ${UNITS.map((u,k)=>{
+   const learned=learnedInUnit(u),total=u.items.length;
+   const unlocked=unitUnlocked(k),complete=learned===total;
+   return `<button class="door ${k%2?"odd":"even"} ${unlocked?"":"locked"} ${complete?"done":""}"
+     ${unlocked?`onclick="APP.startLesson(${k})"`:"disabled"}>
+    <div class="top"><span class="emoji">${unlocked?u.emoji:"🔒"}</span>
+     <div style="flex:1"><div class="t">${esc(u.name)}</div><div class="s">${esc(u.sub)}</div></div>
+     ${complete?'<span style="font-size:20px">👑</span>':""}</div>
+    <div class="prog"><div style="width:${learned/total*100}%"></div></div>
+    <div class="cnt">${unlocked?learned+"/"+total+" expressions":"Termine la porte précédente"}</div>
+   </button>`}).join("")}
+  </div></div>`;
+}
+
+function renderReview(){
+ const due=dueItems(),li=learnedItems();
+ const avg=li.length?(li.reduce((a,it)=>a+state.srs[it.i].b,0)/li.length).toFixed(1):0;
+ return `<div class="wrap">
+  <div class="h2" style="margin-top:22px">Révisions 🧠</div>
+  <p class="sub">Répétition espacée : plus tu réussis, plus l'expression revient tard (1 → 3 → 7 → 15 → 30 jours).</p>
+  <div class="card" style="text-align:center;margin-top:20px">
+   <div class="fd" style="font-size:52px;font-weight:800;color:${due.length?"var(--harissa)":"var(--menthe)"}">${due.length}</div>
+   <div class="mut">expression${due.length>1?"s":""} à réviser aujourd'hui</div>
+  </div>
+  <div style="margin-top:20px">
+  ${due.length?`<button class="btn red" onclick="APP.startReview()">Lancer la révision</button>`
+   :`<p style="text-align:center;color:var(--menthe)">${li.length===0?"Apprends d'abord tes premières expressions 👆":"Kol chay behi — rien à réviser ! Reviens demain."}</p>`}
+  </div>
+  ${li.length?`<p class="mut" style="text-align:center;margin-top:26px">${li.length} expression${li.length>1?"s":""} en mémoire · boîte moyenne ${avg}/5</p>`:""}
+ </div>`;
+}
+
+function renderTalk(){
+ const first=`<div class="msg">3aslema Yamaru ! Labès ?<br><span class="trad">(Salut Yamaru ! Ça va ?)</span></div>`;
+ return `<div class="wrap" style="padding-bottom:130px">
+  <div class="h2" style="margin-top:22px">A7ki m3a Sami 💬</div>
+  <p class="sub">Ton pote tunisien virtuel. Écris en tunisien (ou en français si tu bloques), il te corrige.</p>
+  <div id="chat" style="margin-top:16px">
+   ${talk.length?"":first}
+   ${talk.map(m=>`<div class="msg ${m.role==="user"?"me":""}">${esc(m.content)}</div>`).join("")}
+   ${busy?`<div class="msg" style="color:var(--dim)">Sami yekteb…</div>`:""}
+  </div>
+ </div>
+ <div id="talkbar">
+  <input id="talkInput" placeholder="Ekteb houni… (écris ici)" autocomplete="off"
+   onkeydown="if(event.key==='Enter')APP.send()">
+  <button onclick="APP.send()">➤</button>
+ </div>`;
+}
+
+function renderMe(){
+ const li=learnedItems();
+ const doors=UNITS.filter(u=>learnedInUnit(u)===u.items.length).length;
+ const vopts=voices.map(v=>`<option value="${esc(v.voiceURI)}" ${(settings.voiceURI?settings.voiceURI===v.voiceURI:currentVoice()===v)?"selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("");
+ return `<div class="wrap">
+  <div class="h2" style="margin-top:22px">Enti 🇹🇳</div>
+  <div class="grid2" style="margin-top:14px">
+   <div class="stat"><div class="l">🔥 Streak</div><div class="v">${streakLive()} jour${streakLive()>1?"s":""}</div></div>
+   <div class="stat"><div class="l">⭐ XP total</div><div class="v">${state.xp}</div></div>
+   <div class="stat"><div class="l">🗣 Expressions</div><div class="v">${li.length}/${ALL.length}</div></div>
+   <div class="stat"><div class="l">👑 Portes finies</div><div class="v">${doors}/10</div></div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+   <b>🔊 Voix & prononciation</b>
+   ${hasVoice()?`
+    <p class="mut" style="margin:8px 0 6px">Voix arabe utilisée :</p>
+    <select onchange="APP.setVoice(this.value)">${vopts}</select>
+    <p class="mut" style="margin:12px 0 4px">Vitesse : <span id="ratelbl">${Number(settings.rate).toFixed(2)}</span></p>
+    <input type="range" min="0.5" max="1.1" step="0.05" value="${settings.rate}" oninput="APP.setRate(this.value)">
+    <div style="margin-top:12px"><button class="btn" style="padding:12px;font-size:15px" onclick="APP.testVoice()">▶ Tester la voix</button></div>`
+   :`<p class="mut" style="margin-top:8px">🔇 Aucune voix arabe détectée sur cet appareil.</p>`}
+   <details><summary>La voix est robotique ? Installe une meilleure voix 👇</summary>
+    <p><b>Android :</b> Play Store → installe/mets à jour « Synthèse vocale Google » (Google Speech Services), puis Paramètres → Système → Langues → Sortie synthèse vocale → moteur Google → installe les données de voix <b>arabe</b>. Reviens ici et re-sélectionne la voix Google.</p>
+    <p><b>iPhone :</b> Réglages → Accessibilité → Contenu énoncé → Voix → Arabe → télécharge une voix <b>améliorée</b> (ex. Majed). Reviens ici et sélectionne-la.</p>
+    <p>Note : c'est de l'arabe « standard », donc l'accent n'est pas 100% tunisien, mais avec une bonne voix c'est très correct pour apprendre.</p>
+   </details>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+   <b>💬 Sami (IA)</b>
+   <p class="mut" style="margin:8px 0">Sur le site, le chat a besoin de ta clé API Anthropic (créée sur console.anthropic.com → API keys). Elle reste stockée uniquement sur ton téléphone. Coût : quelques centimes pour des dizaines de conversations.</p>
+   <input type="password" placeholder="sk-ant-..." value="${esc(settings.apiKey)}" onchange="APP.setKey(this.value)">
+   <p class="mut" style="margin-top:6px">${settings.apiKey?"✅ Clé enregistrée":"Pas de clé → Sami ne répond pas (le reste de l'app marche à 100%)"}</p>
+  </div>
+
+  <button class="opt" style="margin-top:14px" onclick="APP.showSounds()">🔤 Revoir le guide des sons (3 · 7 · 9)</button>
+  <p class="mut">💾 Ta progression est enregistrée dans le navigateur de cet appareil. Garde le même navigateur et ne vide pas ses données de site.</p>
+  <button style="width:100%;padding:13px;border-radius:16px;background:none;border:1px solid var(--harissa);color:var(--harissa);font-size:14px;margin-top:14px" onclick="APP.reset()">Réinitialiser ma progression</button>
+  <p class="mut" style="text-align:center;margin-top:16px">DERJA v1 · fait avec Claude 🤝</p>
+ </div>`;
+}
+
+function renderSession(){
+ const s=session;
+ if(s.finished){
+  return `<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px">
+   <div style="font-size:64px">${s.mistakes===0?"🌟":"💪"}</div>
+   <div class="fd" style="font-size:30px;font-weight:800;margin-top:8px">${s.mistakes===0?"Sa77a lik !":"Behi, continue !"}</div>
+   <p class="mut" style="margin-top:6px">${s.mode==="lesson"?s.newIds.length+" nouvelle(s) expression(s) apprise(s)":"Révision terminée"} · ${s.mistakes} erreur${s.mistakes>1?"s":""}</p>
+   <div class="card" style="margin-top:22px;padding:16px 32px"><span class="fd" style="font-size:34px;font-weight:800;color:var(--jasmin)">+${s.xp} XP</span></div>
+   <div style="width:100%;max-width:360px;margin-top:36px"><button class="btn green" onclick="APP.closeSession()">Continuer</button></div>
+  </div>`;
+ }
+ const ex=s.queue[s.idx];
+ const pct=Math.min(100,Math.round(s.answered/s.queue.length*100));
+ let body="";
+ if(ex.t==="flash"){
+  body=`<p style="color:var(--jasmin);font-weight:600;letter-spacing:1px;font-size:13px">NOUVELLE EXPRESSION</p>
+  <div class="card" style="margin-top:14px">
+   <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+    <div class="fd" style="font-size:32px;font-weight:800;line-height:1.15">${esc(ex.item.tn)}</div>
+    ${hasVoice()?`<button class="spk" onclick="APP.speakItem('${ex.item.i}')">🔊</button>`:""}
+   </div>
+   <p style="color:var(--bleu);font-size:15px;margin:8px 0 0">🗣 ${esc(ex.item.ph)}</p>
+   <div style="height:1px;background:var(--line);margin:16px 0"></div>
+   <p style="font-size:19px;margin:0">${esc(ex.item.fr)}</p>
+  </div>
+  <div style="margin-top:26px"><button class="btn" onclick="APP.next()">Fhemt ! (compris)</button></div>`;
+ }else if(ex.t==="mcq"){
+  body=`<p class="mut">${ex.dir==="fr"?"Que veut dire...":"Comment on dit..."}</p>
+  <div style="display:flex;align-items:center;gap:12px;margin-top:6px">
+   <div class="fd" style="font-size:28px;font-weight:800;line-height:1.2">${esc(ex.dir==="fr"?ex.item.tn:ex.item.fr)}</div>
+   ${ex.dir==="fr"&&hasVoice()?`<button class="spk" onclick="APP.speakItem('${ex.item.i}')">🔊</button>`:""}
+  </div>
+  ${ex.dir==="fr"?`<p style="color:var(--bleu);font-size:14px;margin:6px 0 0">🗣 ${esc(ex.item.ph)}</p>`:""}
+  <div style="margin-top:22px">
+   ${ex.options.map((o,k)=>{
+    let cls="opt";
+    if(s.feedback){if(o.ok)cls+=" good";else if(s.picked===k)cls+=" bad"}
+    return `<button class="${cls}" ${s.feedback?"disabled":`onclick="APP.pick(${k})"`}>${esc(o.label)}</button>`}).join("")}
+  </div>`;
+ }else{
+  const selIx=new Set(s.chips.map(c=>c.ix));
+  body=`<p class="mut">Assemble en tunisien :</p>
+  <div class="fd" style="font-size:26px;font-weight:800;margin-top:6px">${esc(ex.item.fr)}</div>
+  <div class="chipzone" style="margin-top:20px">
+   ${s.chips.length?s.chips.map(c=>`<button class="chip sel" ${s.feedback?"disabled":`onclick="APP.chipRm(${c.ix})"`}>${esc(c.w)}</button>`).join("")
+    :`<span class="mut">Touche les mots dans l'ordre…</span>`}
+  </div>
+  <div class="chiprow">
+   ${ex.chips.filter(c=>!selIx.has(c.ix)).map(c=>`<button class="chip" ${s.feedback?"disabled":`onclick="APP.chipAdd(${c.ix})"`}>${esc(c.w)}</button>`).join("")}
+  </div>
+  ${s.feedback?"":`<div style="margin-top:26px"><button class="btn" ${s.chips.length?"":"disabled"} onclick="APP.verify()">Vérifier</button></div>`}`;
+ }
+ const fb=s.feedback?`<div id="fb" class="${s.feedback.ok?"ok":"ko"}"><div class="in">
+   <div class="ttl" style="color:${s.feedback.ok?"var(--menthe)":"var(--harissa)"}">${s.feedback.ok?"Behi ! ✅":"Le, mouch heka ❌"}</div>
+   ${s.feedback.ok?"":`<p style="margin:6px 0 0">Réponse : <b>${esc(s.feedback.correct)}</b></p>`}
+   <div style="margin-top:14px"><button class="btn ${s.feedback.ok?"green":"red"}" onclick="APP.next()">Continuer</button></div>
+  </div></div>`:"";
+ return `<div class="sesstop">
+   <button class="x" onclick="APP.quit()">✕</button>
+   <div class="bar"><div style="width:${pct}%"></div></div>
+  </div>
+  <div class="wrap" style="padding-top:26px;padding-bottom:200px">${body}</div>${fb}`;
+}
+
+function soundsModal(){
+ const rows=[["3","le « aïn » : un A profond, du fond de la gorge","3aslema"],
+  ["7","un H très soufflé, comme une buée forte","7ar (piquant)"],
+  ["9","un K prononcé tout au fond de la gorge","9ahwa (café)"],
+  ["kh","comme la jota espagnole / R raclé","khobz (pain)"],
+  ["gh","un R grasseyé à la française","ghali (cher)"],
+  ["ch","comme « ch » en français","chwaya (un peu)"]];
+ return `<div id="modal" onclick="APP.closeModal()"><div class="box" onclick="event.stopPropagation()">
+  <div class="fd" style="font-size:22px;font-weight:800">Le code 3 · 7 · 9 🔤</div>
+  <p class="mut" style="margin:6px 0 16px">Les Tunisiens écrivent le dialecte en lettres latines avec des chiffres pour les sons qui n'existent pas en français :</p>
+  ${rows.map(([k,d,ex])=>`<div class="srow"><span class="k">${k}</span><div><div style="font-size:14px">${d}</div><div style="color:var(--jasmin);font-size:13px">${ex}</div></div></div>`).join("")}
+  <div style="margin-top:18px"><button class="btn" onclick="APP.closeModal()">Behi, fhemt !</button></div>
+ </div></div>`;
+}
+
+function render(){
+ header();nav();
+ let html="";
+ if(session)html=renderSession();
+ else if(tab==="learn")html=renderLearn();
+ else if(tab==="review")html=renderReview();
+ else if(tab==="talk")html=renderTalk();
+ else html=renderMe();
+ $("root").innerHTML=html;
+ if(tab==="talk"&&!session)window.scrollTo(0,document.body.scrollHeight);
+}
+
+/* ============ GO ============ */
+load();render();
+if(state.firstRun)APP.showSounds();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+</script>
+</body>
+</html>
