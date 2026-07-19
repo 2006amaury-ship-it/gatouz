@@ -250,6 +250,7 @@ function load(){
  if(!state)state={xp:0,streak:0,lastGoalDay:null,day:localDate(),dayXp:0,srs:{},firstRun:true};
  try{settings=JSON.parse(localStorage.getItem("derja-settings"))}catch(e){}
  if(!settings)settings={voiceURI:"",rate:0.8,apiKey:""};
+ settings.elKey=settings.elKey||"";settings.elVoice=settings.elVoice||"m";
  try{talk=JSON.parse(localStorage.getItem("derja-talk"))||[]}catch(e){talk=[]}
  rollDay();
 }
@@ -284,14 +285,46 @@ function scoreVoice(v){let s=0;const n=(v.name||"").toLowerCase();
 function currentVoice(){
  if(settings.voiceURI){const v=voices.find(v=>v.voiceURI===settings.voiceURI);if(v)return v}
  return [...voices].sort((a,b)=>scoreVoice(b)-scoreVoice(a))[0]||null}
-function speak(ar){
+function sysSpeak(ar){
  const v=currentVoice();if(!v)return;
  try{speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(ar);
   u.voice=v;u.lang=v.lang;u.rate=Number(settings.rate)||0.8;u.pitch=1;
   speechSynthesis.speak(u);
  }catch(e){}}
-const hasVoice=()=>voices.length>0;
+
+/* --- ElevenLabs (voix premium, avec cache local) --- */
+const EL_VOICES={m:"pNInz6obpgDQGcFmaJgB",f:"EXAVITQu4vr4xnSDxMaL"};
+const player=new Audio();player.setAttribute("playsinline","");
+document.addEventListener("pointerdown",function unlock(){
+ try{player.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+  player.play().then(()=>player.pause()).catch(()=>{});}catch(e){}
+ document.removeEventListener("pointerdown",unlock)});
+async function elSpeak(text){
+ const vid=EL_VOICES[settings.elVoice]||EL_VOICES.m;
+ const ckey="https://derja.audio/"+encodeURIComponent(vid+"|"+text);
+ try{
+  const cache=await caches.open("derja-audio");
+  let res=await cache.match(ckey);
+  if(!res){
+   const r=await fetch("https://api.elevenlabs.io/v1/text-to-speech/"+vid+"?output_format=mp3_44100_128",{
+    method:"POST",
+    headers:{"xi-api-key":settings.elKey,"Content-Type":"application/json"},
+    body:JSON.stringify({text:text,model_id:"eleven_multilingual_v2"})});
+   if(!r.ok)throw new Error("EL "+r.status);
+   res=new Response(await r.blob(),{headers:{"Content-Type":"audio/mpeg"}});
+   await cache.put(ckey,res.clone());
+  }
+  const blob=await res.blob();
+  player.src=URL.createObjectURL(blob);
+  await player.play();
+  return true;
+ }catch(e){return false}}
+async function speak(ar){
+ if(settings.elKey){const ok=await elSpeak(ar);if(ok)return}
+ sysSpeak(ar)}
+const hasVoice=()=>voices.length>0||!!settings.elKey;
+const hasSysVoice=()=>voices.length>0;
 
 /* ============ EXERCICES ============ */
 function mkMCQ(item,dir){
@@ -375,6 +408,8 @@ APP.testVoice=()=>speak("عسلامة، شنية أحوالك؟");
 APP.setVoice=v=>{settings.voiceURI=v;saveSettings()};
 APP.setRate=v=>{settings.rate=Number(v);saveSettings();const l=$("ratelbl");if(l)l.textContent=Number(v).toFixed(2)};
 APP.setKey=v=>{settings.apiKey=v.trim();saveSettings()};
+APP.setElKey=v=>{settings.elKey=v.trim();saveSettings();render()};
+APP.setElVoice=v=>{settings.elVoice=v;saveSettings()};
 APP.reset=()=>{if(confirm("Tout effacer (XP, streak, progression, chat) ?")){
  localStorage.removeItem("derja-state");localStorage.removeItem("derja-talk");
  state={xp:0,streak:0,lastGoalDay:null,day:localDate(),dayXp:0,srs:{},firstRun:false};talk=[];render()}};
@@ -498,18 +533,29 @@ function renderMe(){
   </div>
 
   <div class="card" style="margin-top:18px">
-   <b>🔊 Voix & prononciation</b>
-   ${hasVoice()?`
-    <p class="mut" style="margin:8px 0 6px">Voix arabe utilisée :</p>
+   <b>✨ Voix naturelle (ElevenLabs) — recommandé</b>
+   <p class="mut" style="margin:8px 0">La meilleure synthèse vocale du marché, gratuite pour ton usage. 1) Crée un compte gratuit sur <b>elevenlabs.io</b> 2) Icône profil → <b>API Keys</b> → Create → copie la clé ici. ~10 000 caractères offerts/mois : chaque phrase est mise en cache sur ton tel, donc générée une seule fois — largement assez pour toute l'app.</p>
+   <input type="password" placeholder="Clé ElevenLabs (sk_...)" value="${esc(settings.elKey)}" onchange="APP.setElKey(this.value)">
+   <p class="mut" style="margin:10px 0 4px">Voix :</p>
+   <select onchange="APP.setElVoice(this.value)">
+    <option value="m" ${settings.elVoice==="m"?"selected":""}>Homme (Adam)</option>
+    <option value="f" ${settings.elVoice==="f"?"selected":""}>Femme (Sarah)</option>
+   </select>
+   <div style="margin-top:12px"><button class="btn" style="padding:12px;font-size:15px" onclick="APP.testVoice()">▶ Tester la voix</button></div>
+   <p class="mut" style="margin-top:8px">${settings.elKey?"✅ Voix ElevenLabs activée (les phrases se mettent en cache au fur et à mesure)":"Sans clé → l'app utilise la voix basique du téléphone (robotique sur iPhone)"}</p>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+   <b>🔊 Voix du téléphone (secours)</b>
+   ${hasSysVoice()?`
+    <p class="mut" style="margin:8px 0 6px">Utilisée seulement si pas de clé ElevenLabs :</p>
     <select onchange="APP.setVoice(this.value)">${vopts}</select>
     <p class="mut" style="margin:12px 0 4px">Vitesse : <span id="ratelbl">${Number(settings.rate).toFixed(2)}</span></p>
-    <input type="range" min="0.5" max="1.1" step="0.05" value="${settings.rate}" oninput="APP.setRate(this.value)">
-    <div style="margin-top:12px"><button class="btn" style="padding:12px;font-size:15px" onclick="APP.testVoice()">▶ Tester la voix</button></div>`
+    <input type="range" min="0.5" max="1.1" step="0.05" value="${settings.rate}" oninput="APP.setRate(this.value)">`
    :`<p class="mut" style="margin-top:8px">🔇 Aucune voix arabe détectée sur cet appareil.</p>`}
-   <details><summary>La voix est robotique ? Installe une meilleure voix 👇</summary>
-    <p><b>Android :</b> Play Store → installe/mets à jour « Synthèse vocale Google » (Google Speech Services), puis Paramètres → Système → Langues → Sortie synthèse vocale → moteur Google → installe les données de voix <b>arabe</b>. Reviens ici et re-sélectionne la voix Google.</p>
-    <p><b>iPhone :</b> Réglages → Accessibilité → Contenu énoncé → Voix → Arabe → télécharge une voix <b>améliorée</b> (ex. Majed). Reviens ici et sélectionne-la.</p>
-    <p>Note : c'est de l'arabe « standard », donc l'accent n'est pas 100% tunisien, mais avec une bonne voix c'est très correct pour apprendre.</p>
+   <details><summary>Pourquoi la voix du tel reste robotique ?</summary>
+    <p><b>iPhone :</b> limitation Apple — Safari ne donne accès aux sites web qu'aux voix de base. Les voix premium téléchargées dans les Réglages (Majed/Mariam premium) ne sont <b>jamais</b> utilisables par une web app, et la coche ✓ des Réglages ne s'applique pas ici. La seule vraie solution sur iPhone : la voix ElevenLabs ci-dessus.</p>
+    <p><b>Android :</b> Play Store → « Synthèse vocale Google », puis Paramètres → Système → Langues → Sortie synthèse vocale → moteur Google → données de voix <b>arabe</b>. Là ça marche pour les sites.</p>
    </details>
   </div>
 
