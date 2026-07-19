@@ -66,6 +66,13 @@ button{font-family:inherit;border:none;cursor:pointer}
 .chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .spk{width:40px;height:40px;border-radius:99px;background:var(--bleudeep);color:var(--chaux);font-size:17px;flex:none;transition:transform .08s}
 .spk:active{transform:scale(.85)}
+.mic{width:84px;height:84px;border:none;border-radius:99px;background:var(--bleu);color:#0B1B2C;font-size:34px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .08s}
+.mic:active{transform:scale(.92)}
+.mic.rec{background:var(--harissa);color:var(--chaux);animation:pulse 1.1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(228,87,61,.5)}70%{box-shadow:0 0 0 18px rgba(228,87,61,0)}100%{box-shadow:0 0 0 0 rgba(228,87,61,0)}}
+.pill{padding:8px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--chaux);font-size:13px;white-space:nowrap}
+.pill.on{background:var(--bleudeep);border-color:var(--bleu);font-weight:700}
+.pillrow{display:flex;gap:8px;overflow-x:auto;padding:4px 0;-webkit-overflow-scrolling:touch}
 /* feedback */
 #fb{position:fixed;bottom:0;left:0;right:0;padding:18px 20px 30px;z-index:50}
 #fb.ok{background:#123B2C;border-top:3px solid var(--menthe)}
@@ -230,7 +237,358 @@ const UNITS=[
   {i:"u10g",tn:"Ta7ki françè ?",fr:"Tu parles français ?",ar:"تحكي فرنساوي؟",ph:"tah-ki fran-sè"},
   {i:"u10h",tn:"Ma n7ebech",fr:"Je ne veux pas",ar:"ما نحبش",ph:"ma n-heb-bech"},
   {i:"u10i",tn:"Chwaya ma",fr:"Un peu d'eau",ar:"شوية ماء",ph:"chwa-ya ma"},
-  {i:"u10j",tn:"Kol chay behi",fr:"Tout va bien",ar:"كل شيء باهي",ph:"kol chay bé-hi"}]}
+  {i:"u10j",tn:"Kol chay behi",fr:"Tout va bien",ar:"كل شيء باهي",ph:"kol chay bé-hi"}]},
+ {id:"u11",lvl:"A2",name:"Lyoum",sub:"Le temps qui passe",emoji:"🗓",items:[
+  {i:"u11a",tn:"Lyoum",fr:"Aujourd'hui",ar:"اليوم",ph:"lyoum"},
+  {i:"u11b",tn:"Ghodwa",fr:"Demain",ar:"غدوة",ph:"ghod-wa"},
+  {i:"u11c",tn:"Lbera7",fr:"Hier",ar:"البارح",ph:"l-bé-rah"},
+  {i:"u11d",tn:"Tawa",fr:"Maintenant",ar:"توة",ph:"ta-wa"},
+  {i:"u11e",tn:"Ba3d",fr:"Après",ar:"بعد",ph:"baad"},
+  {i:"u11f",tn:"9bal",fr:"Avant",ar:"قبل",ph:"kbal"},
+  {i:"u11g",tn:"Kol youm",fr:"Chaque jour",ar:"كل يوم",ph:"kol youm"},
+  {i:"u11h",tn:"Ba3d chwaya",fr:"Dans un moment",ar:"بعد شوية",ph:"baad chwa-ya"},
+  {i:"u11i",tn:"Fissa3",fr:"Vite",ar:"فيسع",ph:"fis-sa"},
+  {i:"u11j",tn:"Deja jit ?",fr:"T'es déjà arrivé ?",ar:"ديجا جيت؟",ph:"dé-ja jit"}]},
+ {id:"u12",lvl:"A2",name:"Skhana !",sub:"La météo",emoji:"☀️",items:[
+  {i:"u12a",tn:"Skhana",fr:"Il fait chaud",ar:"سخانة",ph:"s-kha-na"},
+  {i:"u12b",tn:"Bard",fr:"Il fait froid",ar:"برد",ph:"bard"},
+  {i:"u12c",tn:"Tsob",fr:"Il pleut",ar:"تصب",ph:"tsobb"},
+  {i:"u12d",tn:"El chams",fr:"Le soleil",ar:"الشمس",ph:"el chams"},
+  {i:"u12e",tn:"El ri7",fr:"Le vent",ar:"الريح",ph:"el rih"},
+  {i:"u12f",tn:"El sayf",fr:"L'été",ar:"الصيف",ph:"el sayf"},
+  {i:"u12g",tn:"El chte",fr:"L'hiver",ar:"الشتاء",ph:"el ch-té"},
+  {i:"u12h",tn:"Ejjaw behi",fr:"Il fait beau",ar:"الجو باهي",ph:"ej-jaw bé-hi"},
+  {i:"u12i",tn:"Ghim",fr:"Des nuages",ar:"غيم",ph:"ghim"}]},
+ {id:"u13",lvl:"A2",name:"Nemchi, nji",sub:"Les verbes du quotidien",emoji:"🏃",items:[
+  {i:"u13a",tn:"Nemchi",fr:"Je vais",ar:"نمشي",ph:"nem-chi"},
+  {i:"u13b",tn:"Nji",fr:"Je viens",ar:"نجي",ph:"n-ji"},
+  {i:"u13c",tn:"Nekol",fr:"Je mange",ar:"ناكل",ph:"né-kol"},
+  {i:"u13d",tn:"Nochrob",fr:"Je bois",ar:"نشرب",ph:"noch-rob"},
+  {i:"u13e",tn:"Na3mel",fr:"Je fais",ar:"نعمل",ph:"naa-mel"},
+  {i:"u13f",tn:"Nchouf",fr:"Je vois",ar:"نشوف",ph:"n-chouf"},
+  {i:"u13g",tn:"Nesma3",fr:"J'écoute",ar:"نسمع",ph:"nes-maa"},
+  {i:"u13h",tn:"Na3ref",fr:"Je sais",ar:"نعرف",ph:"naa-ref"},
+  {i:"u13i",tn:"Nnajem",fr:"Je peux",ar:"ننجم",ph:"n-na-jem"},
+  {i:"u13j",tn:"Lazemni",fr:"Il faut que je...",ar:"لازمني",ph:"lé-zem-ni"}]},
+ {id:"u14",lvl:"A2",name:"Ma...ch",sub:"Dire non : la négation",emoji:"🚫",items:[
+  {i:"u14a",tn:"Ma nemchich",fr:"Je ne vais pas",ar:"ما نمشيش",ph:"ma nem-chich"},
+  {i:"u14b",tn:"Ma na3refch",fr:"Je ne sais pas",ar:"ما نعرفش",ph:"ma naa-refch"},
+  {i:"u14c",tn:"Ma 3andich",fr:"Je n'ai pas",ar:"ما عنديش",ph:"ma an-dich"},
+  {i:"u14d",tn:"Ma nnajemch",fr:"Je ne peux pas",ar:"ما ننجمش",ph:"ma n-na-jemch"},
+  {i:"u14e",tn:"Mouch",fr:"Ce n'est pas",ar:"موش",ph:"mouch"},
+  {i:"u14f",tn:"7atta chay",fr:"Rien du tout",ar:"حتى شي",ph:"hat-ta chay"},
+  {i:"u14g",tn:"7atta wa7ed",fr:"Personne",ar:"حتى واحد",ph:"hat-ta wa-hed"},
+  {i:"u14h",tn:"Ma3adch",fr:"Plus maintenant, c'est fini",ar:"معادش",ph:"maa-dch"},
+  {i:"u14i",tn:"Ma yhemmnich",fr:"Je m'en fiche",ar:"ما يهمنيش",ph:"ma y-hem-nich"},
+  {i:"u14j",tn:"Abaden",fr:"Jamais",ar:"أبدا",ph:"a-ba-den"}]},
+ {id:"u15",lvl:"A2",name:"Kosksi !",sub:"La bouffe tunisienne",emoji:"🍲",items:[
+  {i:"u15a",tn:"Kosksi",fr:"Le couscous",ar:"كسكسي",ph:"kos-ksi"},
+  {i:"u15b",tn:"Lablabi",fr:"Le lablabi (pois chiches)",ar:"لبلابي",ph:"la-bla-bi"},
+  {i:"u15c",tn:"Brik",fr:"Le brick à l'œuf",ar:"بريك",ph:"brik"},
+  {i:"u15d",tn:"Harissa",fr:"La harissa",ar:"هريسة",ph:"ha-ri-sa"},
+  {i:"u15e",tn:"Chorba",fr:"La soupe",ar:"شربة",ph:"chor-ba"},
+  {i:"u15f",tn:"Kafteji",fr:"Le kafteji",ar:"كفتاجي",ph:"kaf-té-ji"},
+  {i:"u15g",tn:"Slata mechwiya",fr:"La salade méchouia",ar:"سلاطة مشوية",ph:"sla-ta mech-wi-ya"},
+  {i:"u15h",tn:"Makroudh",fr:"Le makroudh (gâteau)",ar:"مقروض",ph:"mak-roudh"},
+  {i:"u15i",tn:"7out",fr:"Du poisson",ar:"حوت",ph:"hout"},
+  {i:"u15j",tn:"Lham",fr:"De la viande",ar:"لحم",ph:"l-ham"}]},
+ {id:"u16",lvl:"A2",name:"Fel dar",sub:"À la maison",emoji:"🏠",items:[
+  {i:"u16a",tn:"El bit",fr:"La chambre, la pièce",ar:"البيت",ph:"el bit"},
+  {i:"u16b",tn:"El koujina",fr:"La cuisine",ar:"الكوجينة",ph:"el kou-ji-na"},
+  {i:"u16c",tn:"Bit el ma",fr:"La salle d'eau",ar:"بيت الماء",ph:"bit el ma"},
+  {i:"u16d",tn:"El farch",fr:"Le lit",ar:"الفرش",ph:"el farch"},
+  {i:"u16e",tn:"El koursi",fr:"La chaise",ar:"الكرسي",ph:"el kour-si"},
+  {i:"u16f",tn:"El tawla",fr:"La table",ar:"الطاولة",ph:"el taw-la"},
+  {i:"u16g",tn:"El telfza",fr:"La télé",ar:"التلفزة",ph:"el telf-za"},
+  {i:"u16h",tn:"El bab",fr:"La porte",ar:"الباب",ph:"el bab"},
+  {i:"u16i",tn:"El chibbek",fr:"La fenêtre",ar:"الشباك",ph:"el chib-bek"},
+  {i:"u16j",tn:"El mefte7",fr:"La clé",ar:"المفتاح",ph:"el mef-teh"}]},
+ {id:"u17",lvl:"A2",name:"Yewja3ni rasi",sub:"Le corps & la santé",emoji:"🤒",items:[
+  {i:"u17a",tn:"Rass",fr:"La tête",ar:"راس",ph:"rass"},
+  {i:"u17b",tn:"Yed",fr:"La main",ar:"يد",ph:"yed"},
+  {i:"u17c",tn:"Sa9",fr:"La jambe",ar:"ساق",ph:"sak"},
+  {i:"u17d",tn:"3in",fr:"L'œil",ar:"عين",ph:"ine"},
+  {i:"u17e",tn:"Fom",fr:"La bouche",ar:"فم",ph:"fomm"},
+  {i:"u17f",tn:"Batn",fr:"Le ventre",ar:"بطن",ph:"batn"},
+  {i:"u17g",tn:"Yewja3ni rasi",fr:"J'ai mal à la tête",ar:"يوجعني راسي",ph:"yew-jaa-ni ra-si"},
+  {i:"u17h",tn:"3andi skhana",fr:"J'ai de la fièvre",ar:"عندي سخانة",ph:"an-di s-kha-na"},
+  {i:"u17i",tn:"Dowa",fr:"Un médicament",ar:"دواء",ph:"do-wa"},
+  {i:"u17j",tn:"Saydaliya",fr:"La pharmacie",ar:"صيدلية",ph:"say-da-li-ya"}]},
+ {id:"u18",lvl:"A2",name:"A7mar, azra9",sub:"Couleurs & fringues",emoji:"👕",items:[
+  {i:"u18a",tn:"A7mar",fr:"Rouge",ar:"أحمر",ph:"ah-mar"},
+  {i:"u18b",tn:"Azra9",fr:"Bleu",ar:"أزرق",ph:"az-rak"},
+  {i:"u18c",tn:"Akhdhar",fr:"Vert",ar:"أخضر",ph:"akh-dhar"},
+  {i:"u18d",tn:"Abyadh",fr:"Blanc",ar:"أبيض",ph:"ab-yadh"},
+  {i:"u18e",tn:"Ak7al",fr:"Noir",ar:"أكحل",ph:"ak-hal"},
+  {i:"u18f",tn:"Maryoul",fr:"Un t-shirt",ar:"مريول",ph:"mar-youl"},
+  {i:"u18g",tn:"Serwel",fr:"Un pantalon",ar:"سروال",ph:"ser-wel"},
+  {i:"u18h",tn:"Sabbat",fr:"Des chaussures",ar:"صباط",ph:"sab-bat"},
+  {i:"u18i",tn:"Jdid",fr:"Neuf, nouveau",ar:"جديد",ph:"j-did"},
+  {i:"u18j",tn:"9dim",fr:"Vieux, ancien",ar:"قديم",ph:"k-dim"}]},
+ {id:"u19",lvl:"A2",name:"3ayyatli",sub:"Téléphone & réseaux",emoji:"📱",items:[
+  {i:"u19a",tn:"3ayyatli",fr:"Appelle-moi",ar:"عيطلي",ph:"ay-yat-li"},
+  {i:"u19b",tn:"Ab3athli message",fr:"Envoie-moi un message",ar:"ابعثلي ميساج",ph:"ab-ath-li mé-saj"},
+  {i:"u19c",tn:"Chnowa numrouk ?",fr:"C'est quoi ton numéro ?",ar:"شنوة نمروك؟",ph:"ch-no-wa num-rouk"},
+  {i:"u19d",tn:"El telifoun",fr:"Le téléphone",ar:"التليفون",ph:"el té-li-foun"},
+  {i:"u19e",tn:"Ma 3andich rizo",fr:"Je n'ai pas de réseau",ar:"ما عنديش ريزو",ph:"ma an-dich ri-zo"},
+  {i:"u19f",tn:"Chnowa code el wifi ?",fr:"C'est quoi le code wifi ?",ar:"شنوة كود الويفي؟",ph:"ch-no-wa kod el wi-fi"},
+  {i:"u19g",tn:"Taswira",fr:"Une photo",ar:"تصويرة",ph:"tas-wi-ra"},
+  {i:"u19h",tn:"Na3mlou selfie ?",fr:"On fait un selfie ?",ar:"نعملوا سلفي؟",ph:"naam-lou sel-fi"},
+  {i:"u19i",tn:"El batterie fergha",fr:"La batterie est vide",ar:"الباتري فارغة",ph:"el bat-ri fer-gha"}]},
+ {id:"u20",lvl:"A2",name:"Ta3mel chnowa ?",sub:"Toi & lui : conjuguer",emoji:"🔄",items:[
+  {i:"u20a",tn:"Temchi",fr:"Tu vas",ar:"تمشي",ph:"tem-chi"},
+  {i:"u20b",tn:"Yemchi",fr:"Il va",ar:"يمشي",ph:"yem-chi"},
+  {i:"u20c",tn:"T7eb ?",fr:"Tu veux ?",ar:"تحب؟",ph:"t-heb"},
+  {i:"u20d",tn:"Y7eb",fr:"Il veut",ar:"يحب",ph:"y-heb"},
+  {i:"u20e",tn:"Ta3mel chnowa ?",fr:"Tu fais quoi ?",ar:"تعمل شنوة؟",ph:"taa-mel ch-no-wa"},
+  {i:"u20f",tn:"Win mchit ?",fr:"Où es-tu allé ?",ar:"وين مشيت؟",ph:"ouine m-chit"},
+  {i:"u20g",tn:"Chnowa 9olt ?",fr:"Qu'est-ce que t'as dit ?",ar:"شنوة قلت؟",ph:"ch-no-wa kolt"},
+  {i:"u20h",tn:"Yekhdem fi chnowa ?",fr:"Il travaille dans quoi ?",ar:"يخدم في شنوة؟",ph:"yekh-dem fi ch-no-wa"},
+  {i:"u20i",tn:"A7na nemchiou",fr:"Nous allons",ar:"أحنا نمشيوا",ph:"ah-na nem-chi-ou"},
+  {i:"u20j",tn:"Houma yemchiou",fr:"Ils vont",ar:"هوما يمشيوا",ph:"hou-ma yem-chi-ou"}]},
+ {id:"u21",lvl:"B1",name:"Mchit lbera7",sub:"Parler au passé",emoji:"⏮",items:[
+  {i:"u21a",tn:"Mchit",fr:"Je suis allé",ar:"مشيت",ph:"m-chit"},
+  {i:"u21b",tn:"Jit",fr:"Je suis venu",ar:"جيت",ph:"jit"},
+  {i:"u21c",tn:"Klit",fr:"J'ai mangé",ar:"كليت",ph:"k-lit"},
+  {i:"u21d",tn:"Chribt",fr:"J'ai bu",ar:"شربت",ph:"ch-ribt"},
+  {i:"u21e",tn:"3malt",fr:"J'ai fait",ar:"عملت",ph:"a-malt"},
+  {i:"u21f",tn:"Chft",fr:"J'ai vu",ar:"شفت",ph:"cheft"},
+  {i:"u21g",tn:"9olt",fr:"J'ai dit",ar:"قلت",ph:"kolt"},
+  {i:"u21h",tn:"Kont",fr:"J'étais",ar:"كنت",ph:"kont"},
+  {i:"u21i",tn:"Nsit",fr:"J'ai oublié",ar:"نسيت",ph:"n-sit"},
+  {i:"u21j",tn:"Fra7t barcha",fr:"J'étais trop content",ar:"فرحت برشة",ph:"f-raht bar-cha"}]},
+ {id:"u22",lvl:"B1",name:"Bech...",sub:"Le futur & les projets",emoji:"⏭",items:[
+  {i:"u22a",tn:"Bech nemchi",fr:"Je vais aller",ar:"باش نمشي",ph:"béch nem-chi"},
+  {i:"u22b",tn:"Bech na3mel",fr:"Je vais faire",ar:"باش نعمل",ph:"béch naa-mel"},
+  {i:"u22c",tn:"Bech nchouf",fr:"Je vais voir",ar:"باش نشوف",ph:"béch n-chouf"},
+  {i:"u22d",tn:"Chnowa bech ta3mel ghodwa ?",fr:"Tu fais quoi demain ?",ar:"شنوة باش تعمل غدوة؟",ph:"ch-no-wa béch taa-mel ghod-wa"},
+  {i:"u22e",tn:"3andi program",fr:"J'ai un truc de prévu",ar:"عندي بروغرام",ph:"an-di pro-gram"},
+  {i:"u22f",tn:"Bech nemchi l Tounes",fr:"Je vais aller en Tunisie",ar:"باش نمشي لتونس",ph:"béch nem-chi l tou-nes"},
+  {i:"u22g",tn:"Yomken nji",fr:"Peut-être que je viendrai",ar:"يمكن نجي",ph:"yom-ken n-ji"},
+  {i:"u22h",tn:"Nestanna fik",fr:"Je t'attends",ar:"نستنى فيك",ph:"nes-tan-na fik"},
+  {i:"u22i",tn:"Mazelt ma 9arrart",fr:"Je n'ai pas encore décidé",ar:"مازلت ما قررت",ph:"ma-zelt ma kar-rart"}]},
+ {id:"u23",lvl:"B1",name:"Yodhherli",sub:"Donner son avis",emoji:"💭",items:[
+  {i:"u23a",tn:"Yodhherli",fr:"Il me semble",ar:"يظهرلي",ph:"yodh-her-li"},
+  {i:"u23b",tn:"N7es",fr:"Je sens que...",ar:"نحس",ph:"n-hess"},
+  {i:"u23c",tn:"3andek el 7a9",fr:"Tu as raison",ar:"عندك الحق",ph:"an-dek el hak"},
+  {i:"u23d",tn:"Ghalta",fr:"C'est faux, une erreur",ar:"غلطة",ph:"ghal-ta"},
+  {i:"u23e",tn:"Nwafe9",fr:"Je suis d'accord",ar:"نوافق",ph:"n-wa-fek"},
+  {i:"u23f",tn:"Ma nwafe9ch",fr:"Je ne suis pas d'accord",ar:"ما نوافقش",ph:"ma n-wa-fekch"},
+  {i:"u23g",tn:"Ya3ni",fr:"C'est-à-dire, genre",ar:"يعني",ph:"yaa-ni"},
+  {i:"u23h",tn:"Mouhem",fr:"Important",ar:"مهم",ph:"mou-hem"},
+  {i:"u23i",tn:"3adi",fr:"Normal, tranquille",ar:"عادي",ph:"aa-di"},
+  {i:"u23j",tn:"Bidhabt",fr:"Exactement",ar:"بالضبط",ph:"bidh-dhabt"}]},
+ {id:"u24",lvl:"B1",name:"W ba3d...",sub:"Raconter : les connecteurs",emoji:"🔗",items:[
+  {i:"u24a",tn:"W ba3d",fr:"Et après",ar:"وبعد",ph:"ou baad"},
+  {i:"u24b",tn:"Khater",fr:"Parce que",ar:"خاطر",ph:"kha-ter"},
+  {i:"u24c",tn:"Ama",fr:"Mais",ar:"أما",ph:"a-ma"},
+  {i:"u24d",tn:"Zeda",fr:"Aussi",ar:"زادة",ph:"zé-da"},
+  {i:"u24e",tn:"Kif jit",fr:"Quand je suis venu",ar:"كيف جيت",ph:"kif jit"},
+  {i:"u24f",tn:"Wa9tha",fr:"À ce moment-là",ar:"وقتها",ph:"wakt-ha"},
+  {i:"u24g",tn:"Fel lewel",fr:"Au début",ar:"في اللول",ph:"fel lew-wel"},
+  {i:"u24h",tn:"Fel lekher",fr:"À la fin",ar:"في اللخر",ph:"fel lé-kher"},
+  {i:"u24i",tn:"Kima",fr:"Comme",ar:"كيما",ph:"ki-ma"},
+  {i:"u24j",tn:"Kol marra",fr:"Chaque fois",ar:"كل مرة",ph:"kol mar-ra"}]},
+ {id:"u25",lvl:"B1",name:"Twa7achtek",sub:"Les sentiments",emoji:"💙",items:[
+  {i:"u25a",tn:"Twa7achtek",fr:"Tu me manques",ar:"توحشتك",ph:"twa-hach-tek"},
+  {i:"u25b",tn:"N7ebek",fr:"Je t'aime bien",ar:"نحبك",ph:"n-heb-bek"},
+  {i:"u25c",tn:"Mabsout",fr:"Content, heureux",ar:"مبسوط",ph:"mab-sout"},
+  {i:"u25d",tn:"7azin",fr:"Triste",ar:"حزين",ph:"ha-zine"},
+  {i:"u25e",tn:"Mghachech",fr:"Énervé",ar:"مغشش",ph:"m-gha-chech"},
+  {i:"u25f",tn:"Khayef",fr:"J'ai peur",ar:"خايف",ph:"kha-yef"},
+  {i:"u25g",tn:"Met7ayer",fr:"Inquiet, stressé",ar:"متحير",ph:"met-ha-yer"},
+  {i:"u25h",tn:"Mestaghreb",fr:"Surpris",ar:"مستغرب",ph:"mes-tagh-reb"},
+  {i:"u25i",tn:"Fakhour bik",fr:"Fier de toi",ar:"فخور بيك",ph:"fa-khour bik"},
+  {i:"u25j",tn:"Mertah",fr:"Serein, à l'aise",ar:"مرتاح",ph:"mer-teh"}]},
+ {id:"u26",lvl:"B1",name:"El khedma",sub:"Travail & études",emoji:"💼",items:[
+  {i:"u26a",tn:"El khedma",fr:"Le travail",ar:"الخدمة",ph:"el khed-ma"},
+  {i:"u26b",tn:"Nekhdem",fr:"Je travaille",ar:"نخدم",ph:"nekh-dem"},
+  {i:"u26c",tn:"El 9raya",fr:"Les études",ar:"القراية",ph:"el k-ra-ya"},
+  {i:"u26d",tn:"Imti7an",fr:"Un examen",ar:"امتحان",ph:"im-ti-han"},
+  {i:"u26e",tn:"Naja7t",fr:"J'ai réussi",ar:"نجحت",ph:"na-jaht"},
+  {i:"u26f",tn:"S9att",fr:"J'ai raté (échoué)",ar:"سقطت",ph:"s-katt"},
+  {i:"u26g",tn:"Taleb",fr:"Un étudiant",ar:"طالب",ph:"ta-leb"},
+  {i:"u26h",tn:"El m3allem",fr:"Le patron, le chef",ar:"المعلم",ph:"el maal-lem"},
+  {i:"u26i",tn:"3andi congé",fr:"Je suis en congé",ar:"عندي كونجي",ph:"an-di kon-jé"},
+  {i:"u26j",tn:"El fac",fr:"La fac",ar:"الفاك",ph:"el fak"}]},
+ {id:"u27",lvl:"B1",name:"Nokhrjou ?",sub:"Sortir & s'amuser",emoji:"🎉",items:[
+  {i:"u27a",tn:"Nokhrjou ?",fr:"On sort ?",ar:"نخرجوا؟",ph:"nokh-r-jou"},
+  {i:"u27b",tn:"3achiya",fr:"L'après-midi, la soirée",ar:"عشية",ph:"a-chi-ya"},
+  {i:"u27c",tn:"Sahriya",fr:"Une soirée (veillée)",ar:"سهرية",ph:"sah-ri-ya"},
+  {i:"u27d",tn:"3ares",fr:"Un mariage",ar:"عرس",ph:"a-ress"},
+  {i:"u27e",tn:"El 3id",fr:"L'Aïd, la fête",ar:"العيد",ph:"el ide"},
+  {i:"u27f",tn:"Nel3bou koura",fr:"On joue au foot",ar:"نلعبوا كورة",ph:"nel-bou kou-ra"},
+  {i:"u27g",tn:"Match lyoum",fr:"Il y a match aujourd'hui",ar:"ماتش اليوم",ph:"match lyoum"},
+  {i:"u27h",tn:"Nemchiou lel b7ar ?",fr:"On va à la plage ?",ar:"نمشيوا للبحر؟",ph:"nem-chi-ou lel b-har"},
+  {i:"u27i",tn:"7afla",fr:"Une fête",ar:"حفلة",ph:"haf-la"},
+  {i:"u27j",tn:"Na3mlou dawra",fr:"On fait un tour",ar:"نعملوا دورة",ph:"naam-lou daw-ra"}]},
+ {id:"u28",lvl:"B1",name:"Tfadhal !",sub:"La politesse chez les gens",emoji:"🤲",items:[
+  {i:"u28a",tn:"Tfadhal",fr:"Je t'en prie, vas-y",ar:"تفضل",ph:"t-fadh-dhal"},
+  {i:"u28b",tn:"Marhbe bik",fr:"Bienvenue",ar:"مرحبا بيك",ph:"mar-h-ba bik"},
+  {i:"u28c",tn:"Kol !",fr:"Mange !",ar:"كول",ph:"koul"},
+  {i:"u28d",tn:"Barka",fr:"Assez, ça suffit (poli)",ar:"بركة",ph:"bar-ka"},
+  {i:"u28e",tn:"Chbik ?",fr:"Qu'est-ce que tu as ?",ar:"شبيك؟",ph:"ch-bik"},
+  {i:"u28f",tn:"Ayya",fr:"Allez !",ar:"أيا",ph:"ay-ya"},
+  {i:"u28g",tn:"B'sa7tek",fr:"Profite ! (à ta santé)",ar:"بصحتك",ph:"b-sah-tek"},
+  {i:"u28h",tn:"Rabbi ykhallik",fr:"Que Dieu te garde",ar:"ربي يخليك",ph:"rab-bi y-khal-lik"},
+  {i:"u28i",tn:"3ib",fr:"C'est honteux, ça se fait pas",ar:"عيب",ph:"ibe"},
+  {i:"u28j",tn:"Ma tkhafch",fr:"N'aie pas peur",ar:"ما تخافش",ph:"ma t-khafch"}]},
+ {id:"u29",lvl:"B1",name:"Khir men...",sub:"Comparer",emoji:"⚖️",items:[
+  {i:"u29a",tn:"Khir men",fr:"Mieux que",ar:"خير من",ph:"khir men"},
+  {i:"u29b",tn:"Akbar men",fr:"Plus grand que",ar:"أكبر من",ph:"ak-bar men"},
+  {i:"u29c",tn:"Asghar men",fr:"Plus petit que",ar:"أصغر من",ph:"as-ghar men"},
+  {i:"u29d",tn:"Kif kif",fr:"Pareil",ar:"كيف كيف",ph:"kif kif"},
+  {i:"u29e",tn:"A7sen",fr:"Meilleur",ar:"أحسن",ph:"ah-sen"},
+  {i:"u29f",tn:"Akther",fr:"Plus, davantage",ar:"أكثر",ph:"ak-ther"},
+  {i:"u29g",tn:"A9al",fr:"Moins",ar:"أقل",ph:"a-kall"},
+  {i:"u29h",tn:"El a7sen fel denya",fr:"Le meilleur du monde",ar:"الأحسن في الدنيا",ph:"el ah-sen fel den-ya"},
+  {i:"u29i",tn:"Yesser",fr:"Très, trop, beaucoup",ar:"ياسر",ph:"yes-ser"},
+  {i:"u29j",tn:"Taqriban",fr:"Presque",ar:"تقريبا",ph:"tak-ri-ban"}]},
+ {id:"u30",lvl:"B1",name:"Ya latif !",sub:"Réagir avec style",emoji:"😱",items:[
+  {i:"u30a",tn:"Ya latif !",fr:"Oh mon Dieu !",ar:"يا لطيف",ph:"ya la-tif"},
+  {i:"u30b",tn:"Machallah",fr:"Machallah (admiratif)",ar:"ما شاء الله",ph:"ma-chal-lah"},
+  {i:"u30c",tn:"3andek zhar",fr:"Tu as de la chance",ar:"عندك زهر",ph:"an-dek z-har"},
+  {i:"u30d",tn:"Ma 3andich zhar",fr:"Je n'ai pas de chance",ar:"ما عنديش زهر",ph:"ma an-dich z-har"},
+  {i:"u30e",tn:"Bara nchoufou",fr:"Allons voir",ar:"برا نشوفوا",ph:"ba-ra n-chou-fou"},
+  {i:"u30f",tn:"Berasmi ?",fr:"Sérieux ?",ar:"بالرسمي؟",ph:"ber-ras-mi"},
+  {i:"u30g",tn:"Deggourdi",fr:"Débrouillard",ar:"ديقوردي",ph:"dé-gour-di"},
+  {i:"u30h",tn:"Mrigel",fr:"Réglo, stylé",ar:"مريقل",ph:"m-ri-guel"},
+  {i:"u30i",tn:"Fissa3 fissa3",fr:"Vite vite !",ar:"فيسع فيسع",ph:"fis-sa fis-sa"},
+  {i:"u30j",tn:"Choft ?!",fr:"T'as vu ?!",ar:"شفت؟",ph:"cheft"}]},
+ {id:"u31",lvl:"B2",name:"Men jiha...",sub:"Débattre",emoji:"🎙",items:[
+  {i:"u31a",tn:"Men jiha",fr:"D'un côté",ar:"من جهة",ph:"men ji-ha"},
+  {i:"u31b",tn:"Men jiha okhra",fr:"D'un autre côté",ar:"من جهة أخرى",ph:"men ji-ha okh-ra"},
+  {i:"u31c",tn:"Akid",fr:"C'est sûr",ar:"أكيد",ph:"a-kid"},
+  {i:"u31d",tn:"Yomken",fr:"Peut-être",ar:"يمكن",ph:"yom-ken"},
+  {i:"u31e",tn:"Mouch akid",fr:"Pas sûr",ar:"موش أكيد",ph:"mouch a-kid"},
+  {i:"u31f",tn:"Bel3ani",fr:"Exprès",ar:"بالعاني",ph:"bel-aa-ni"},
+  {i:"u31g",tn:"Belghalta",fr:"Par erreur",ar:"بالغلطة",ph:"bel-ghal-ta"},
+  {i:"u31h",tn:"3la 7seb",fr:"Ça dépend",ar:"على حساب",ph:"ala h-seb"},
+  {i:"u31i",tn:"El mochkla heya...",fr:"Le problème c'est...",ar:"المشكلة هي",ph:"el moch-k-la hé-ya"},
+  {i:"u31j",tn:"9na3tni",fr:"Tu m'as convaincu",ar:"قنعتني",ph:"k-naa-t-ni"}]},
+ {id:"u32",lvl:"B2",name:"Chneya el 7keya ?",sub:"Parler comme dans la rue",emoji:"🗣",items:[
+  {i:"u32a",tn:"Chneya el 7keya ?",fr:"C'est quoi l'histoire ?",ar:"شنية الحكاية؟",ph:"ch-né-ya el h-ké-ya"},
+  {i:"u32b",tn:"Yezzina",fr:"On en a marre",ar:"يزينا",ph:"yez-zi-na"},
+  {i:"u32c",tn:"A7la",fr:"Trop bien !",ar:"أحلى",ph:"ah-la"},
+  {i:"u32d",tn:"Khayeb",fr:"Nul, mauvais",ar:"خايب",ph:"kha-yeb"},
+  {i:"u32e",tn:"Mahboul",fr:"Fou",ar:"مهبول",ph:"mah-boul"},
+  {i:"u32f",tn:"Yekhi",fr:"Du coup, alors",ar:"ياخي",ph:"yé-khi"},
+  {i:"u32g",tn:"Zaama",fr:"Soi-disant, genre",ar:"زعمة",ph:"zaa-ma"},
+  {i:"u32h",tn:"Balech",fr:"Laisse tomber",ar:"بلاش",ph:"ba-lech"},
+  {i:"u32i",tn:"Haka",fr:"Comme ça",ar:"هكة",ph:"ha-ka"},
+  {i:"u32j",tn:"Chismou",fr:"Machin, truc (mot magique)",ar:"شيسمو",ph:"chi-s-mou"}]},
+ {id:"u33",lvl:"B2",name:"El flous",sub:"Argent & débrouille",emoji:"💸",items:[
+  {i:"u33a",tn:"Khalles",fr:"Paye",ar:"خلص",ph:"khal-less"},
+  {i:"u33b",tn:"Sarf",fr:"La monnaie",ar:"صرف",ph:"sarf"},
+  {i:"u33c",tn:"Ma 3andich sarf",fr:"Je n'ai pas de monnaie",ar:"ما عنديش صرف",ph:"ma an-dich sarf"},
+  {i:"u33d",tn:"Sallefni",fr:"Prête-moi",ar:"سلفني",ph:"sal-lef-ni"},
+  {i:"u33e",tn:"Nraja3lek",fr:"Je te rembourse",ar:"نرجعلك",ph:"n-raj-jaa-lek"},
+  {i:"u33f",tn:"El 7ayet ghalya",fr:"La vie est chère",ar:"الحياة غالية",ph:"el ha-yet ghal-ya"},
+  {i:"u33g",tn:"Zawali",fr:"Fauché, pauvre",ar:"زوالي",ph:"z-wa-li"},
+  {i:"u33h",tn:"Ghani",fr:"Riche",ar:"غني",ph:"gha-ni"},
+  {i:"u33i",tn:"Gratis",fr:"Gratuit",ar:"قراتيس",ph:"gra-tis"},
+  {i:"u33j",tn:"9ardh",fr:"Un prêt",ar:"قرض",ph:"kardh"}]},
+ {id:"u34",lvl:"B2",name:"El koura",sub:"Football & sport",emoji:"⚽",items:[
+  {i:"u34a",tn:"Rbe7na",fr:"On a gagné",ar:"ربحنا",ph:"r-beh-na"},
+  {i:"u34b",tn:"Khsserna",fr:"On a perdu",ar:"خسرنا",ph:"kh-ser-na"},
+  {i:"u34c",tn:"T3adel",fr:"Match nul",ar:"تعادل",ph:"t-aa-del"},
+  {i:"u34d",tn:"El montakheb",fr:"L'équipe nationale",ar:"المنتخب",ph:"el mon-ta-kheb"},
+  {i:"u34e",tn:"Yel3ab behi",fr:"Il joue bien",ar:"يلعب باهي",ph:"yel-ab bé-hi"},
+  {i:"u34f",tn:"7att gool",fr:"Il a marqué un but",ar:"حط قول",ph:"hatt goul"},
+  {i:"u34g",tn:"El 7akem",fr:"L'arbitre",ar:"الحكم",ph:"el ha-kem"},
+  {i:"u34h",tn:"Penalty !",fr:"Penalty !",ar:"بينالتي",ph:"pé-nal-ti"},
+  {i:"u34i",tn:"Farja",fr:"Un spectacle (beau match)",ar:"فرجة",ph:"far-ja"},
+  {i:"u34j",tn:"Nchaja3 fel...",fr:"Je supporte...",ar:"نشجع في",ph:"n-chaj-jaa fel"}]},
+ {id:"u35",lvl:"B2",name:"Kif kont sghir",sub:"Raconter sa vie",emoji:"📖",items:[
+  {i:"u35a",tn:"Kif kont sghir",fr:"Quand j'étais petit",ar:"كيف كنت صغير",ph:"kif kont s-ghir"},
+  {i:"u35b",tn:"9bal ma nji",fr:"Avant que je vienne",ar:"قبل ما نجي",ph:"kbal ma n-ji"},
+  {i:"u35c",tn:"Ba3d ma mchit",fr:"Après être parti",ar:"بعد ما مشيت",ph:"baad ma m-chit"},
+  {i:"u35d",tn:"Men wa9tha",fr:"Depuis ce temps-là",ar:"من وقتها",ph:"men wakt-ha"},
+  {i:"u35e",tn:"El 3am elli fet",fr:"L'année dernière",ar:"العام اللي فات",ph:"el aam el-li fét"},
+  {i:"u35f",tn:"El 3am ejjey",fr:"L'année prochaine",ar:"العام الجاي",ph:"el aam ej-jey"},
+  {i:"u35g",tn:"Tbaddel kol chay",fr:"Tout a changé",ar:"تبدل كل شي",ph:"t-bad-del kol chay"},
+  {i:"u35h",tn:"Tfakart",fr:"Je me suis souvenu",ar:"تفكرت",ph:"t-fak-kart"},
+  {i:"u35i",tn:"3mri ma chft haka",fr:"Jamais vu ça de ma vie",ar:"عمري ما شفت هكة",ph:"om-ri ma cheft ha-ka"},
+  {i:"u35j",tn:"Denya sghira !",fr:"Le monde est petit !",ar:"الدنيا صغيرة",ph:"den-ya s-ghi-ra"}]},
+ {id:"u36",lvl:"B2",name:"Noss noss",sub:"Nuancer",emoji:"🎚",items:[
+  {i:"u36a",tn:"Chwaya barka",fr:"Juste un peu",ar:"شوية بركة",ph:"chwa-ya bar-ka"},
+  {i:"u36b",tn:"Moch bidhabt",fr:"Pas exactement",ar:"موش بالضبط",ph:"moch bidh-dhabt"},
+  {i:"u36c",tn:"Fi ghalib",fr:"La plupart du temps",ar:"في الغالب",ph:"fel gha-leb"},
+  {i:"u36d",tn:"Sa3at",fr:"Parfois",ar:"ساعات",ph:"sa-aat"},
+  {i:"u36e",tn:"Dima",fr:"Toujours",ar:"ديما",ph:"di-ma"},
+  {i:"u36f",tn:"Nadir",fr:"Rarement",ar:"نادر",ph:"na-der"},
+  {i:"u36g",tn:"Kol chay wadhe7",fr:"Tout est clair",ar:"كل شي واضح",ph:"kol chay wa-dheh"},
+  {i:"u36h",tn:"Mouch wadhe7",fr:"Ce n'est pas clair",ar:"موش واضح",ph:"mouch wa-dheh"},
+  {i:"u36i",tn:"3al 3moum",fr:"En général",ar:"على العموم",ph:"al a-moum"},
+  {i:"u36j",tn:"Noss noss",fr:"Moitié-moitié, bof",ar:"نص نص",ph:"noss noss"}]},
+ {id:"u37",lvl:"B2",name:"Famma mochkla",sub:"Se plaindre & régler",emoji:"🛠",items:[
+  {i:"u37a",tn:"Famma mochkla",fr:"Il y a un problème",ar:"فمة مشكلة",ph:"fem-ma moch-k-la"},
+  {i:"u37b",tn:"Ma yemchich",fr:"Ça ne marche pas",ar:"ما يمشيش",ph:"ma yem-chich"},
+  {i:"u37c",tn:"Tkasser",fr:"C'est cassé",ar:"تكسر",ph:"t-kas-ser"},
+  {i:"u37d",tn:"Sallahli",fr:"Répare-moi ça",ar:"صلحلي",ph:"sal-lah-li"},
+  {i:"u37e",tn:"N7eb nbaddel",fr:"Je veux échanger",ar:"نحب نبدل",ph:"n-heb n-bad-del"},
+  {i:"u37f",tn:"Raja3li flousi",fr:"Rends-moi mon argent",ar:"رجعلي فلوسي",ph:"raj-jaa-li flou-si"},
+  {i:"u37g",tn:"Estanna chwaya",fr:"Attends un peu",ar:"استنى شوية",ph:"es-tan-na chwa-ya"},
+  {i:"u37h",tn:"Mazel ma wsolch",fr:"Ce n'est pas encore arrivé",ar:"مازال ما وصلش",ph:"ma-zel ma w-solch"},
+  {i:"u37i",tn:"Wa3adni",fr:"Il m'a promis",ar:"وعدني",ph:"waa-d-ni"},
+  {i:"u37j",tn:"Sbor chwaya",fr:"Patiente un peu",ar:"اصبر شوية",ph:"s-bor chwa-ya"}]},
+ {id:"u38",lvl:"B2",name:"Ya galbi",sub:"Amour & amitié",emoji:"❤️",items:[
+  {i:"u38a",tn:"Ya galbi",fr:"Mon cœur",ar:"يا قلبي",ph:"ya gal-bi"},
+  {i:"u38b",tn:"3azizi",fr:"Mon cher",ar:"عزيزي",ph:"a-zi-zi"},
+  {i:"u38c",tn:"Sa7bi el 3aziz",fr:"Mon cher ami",ar:"صاحبي العزيز",ph:"sah-bi el a-ziz"},
+  {i:"u38d",tn:"Nmout 3lik",fr:"Je t'adore (je meurs pour toi)",ar:"نموت عليك",ph:"n-mout a-lik"},
+  {i:"u38e",tn:"Enti a7la 7aja",fr:"Tu es la plus belle chose",ar:"انتي أحلى حاجة",ph:"en-ti ah-la ha-ja"},
+  {i:"u38f",tn:"Twa7achnek",fr:"Tu nous as manqué",ar:"توحشناك",ph:"twa-hach-nék"},
+  {i:"u38g",tn:"Ya rou7i",fr:"Mon âme",ar:"يا روحي",ph:"ya rou-hi"},
+  {i:"u38h",tn:"Ma3ak dima",fr:"Toujours avec toi",ar:"معاك ديما",ph:"maa-k di-ma"},
+  {i:"u38i",tn:"El 3ichra",fr:"La complicité, le lien",ar:"العشرة",ph:"el ich-ra"},
+  {i:"u38j",tn:"Khatrek ghali",fr:"Tu comptes beaucoup pour moi",ar:"خاطرك غالي",ph:"khat-rek gha-li"}]},
+ {id:"u39",lvl:"C1",name:"9al el mathel",sub:"Proverbes tunisiens",emoji:"📜",items:[
+  {i:"u39a",tn:"Elli fet met",fr:"Le passé est mort (ce qui est fait est fait)",ar:"اللي فات مات",ph:"el-li fét mét"},
+  {i:"u39b",tn:"Yed wa7da ma tsaffa9ch",fr:"Une seule main n'applaudit pas (seul on n'y arrive pas)",ar:"يد وحدة ما تصفقش",ph:"yed wah-da ma t-saf-fakch"},
+  {i:"u39c",tn:"Essbar mefta7 el faraj",fr:"La patience est la clé de la délivrance",ar:"الصبر مفتاح الفرج",ph:"es-sbar mef-teh el fa-raj"},
+  {i:"u39d",tn:"Elli ma 3andou flous klemou msous",fr:"Sans argent, la parole est fade",ar:"اللي ما عندو فلوس كلامو مسوس",ph:"el-li ma an-dou flous k-lé-mou m-sous"},
+  {i:"u39e",tn:"Kol takhira fiha khira",fr:"Tout retard a du bon",ar:"كل تأخيرة فيها خيرة",ph:"kol ta-khi-ra fi-ha khi-ra"},
+  {i:"u39f",tn:"El 3ajla min echitan",fr:"La hâte vient du diable",ar:"العجلة من الشيطان",ph:"el aj-la min e-chi-tan"},
+  {i:"u39g",tn:"El 3in bassira wel yed 9assira",fr:"L'œil voit loin mais la main est courte (on ne peut pas tout avoir)",ar:"العين بصيرة واليد قصيرة",ph:"el ine bas-si-ra wel yed kas-si-ra"}]},
+ {id:"u40",lvl:"C1",name:"Klem kbir",sub:"Registre soutenu",emoji:"🎩",items:[
+  {i:"u40a",tn:"Tacharraft bik",fr:"Enchanté (honoré de te connaître)",ar:"تشرفت بيك",ph:"t-char-raft bik"},
+  {i:"u40b",tn:"Y3aychek 3la kol chay",fr:"Merci pour tout",ar:"يعيشك على كل شي",ph:"y-aï-chek ala kol chay"},
+  {i:"u40c",tn:"Semma7ni 3al iz3aj",fr:"Désolé pour le dérangement",ar:"سامحني على الإزعاج",ph:"sem-mah-ni al iz-aaj"},
+  {i:"u40d",tn:"Bkol sourour",fr:"Avec plaisir",ar:"بكل سرور",ph:"b-kol sou-rour"},
+  {i:"u40e",tn:"Rabbi ybarek",fr:"Que Dieu bénisse",ar:"ربي يبارك",ph:"rab-bi y-ba-rek"},
+  {i:"u40f",tn:"Allah yra7mou",fr:"Paix à son âme",ar:"الله يرحمو",ph:"al-lah yar-ham-ou"},
+  {i:"u40g",tn:"Mabrouk !",fr:"Félicitations !",ar:"مبروك",ph:"mab-rouk"},
+  {i:"u40h",tn:"3o9bel 3andek",fr:"À ton tour ! (vœu de bonheur)",ar:"عقبال عندك",ph:"ok-bel an-dek"},
+  {i:"u40i",tn:"Bech nkoun fi khedmtek",fr:"Je serai à ton service",ar:"باش نكون في خدمتك",ph:"béch n-koun fi khedm-tek"}]},
+ {id:"u41",lvl:"C1",name:"Dha7akni",sub:"Humour & taquineries",emoji:"😂",items:[
+  {i:"u41a",tn:"Tadh7ak ?",fr:"Tu rigoles ?",ar:"تضحك؟",ph:"tadh-hak"},
+  {i:"u41b",tn:"Nemzah bark",fr:"Je plaisante juste",ar:"نمزح برك",ph:"nem-zah bark"},
+  {i:"u41c",tn:"7keya tadh7ak",fr:"Une histoire drôle",ar:"حكاية تضحك",ph:"h-ké-ya tadh-hak"},
+  {i:"u41d",tn:"Ya wildi !",fr:"Mon gars ! (oh la la)",ar:"يا ولدي",ph:"ya wil-di"},
+  {i:"u41e",tn:"Chnowa hedha ?!",fr:"C'est quoi ça ?!",ar:"شنوة هذا؟",ph:"ch-no-wa hé-dha"},
+  {i:"u41f",tn:"Enti mahboul !",fr:"T'es fou ! (affectueux)",ar:"انتي مهبول",ph:"en-ti mah-boul"},
+  {i:"u41g",tn:"Ma tadh7akch 3liya",fr:"Te moque pas de moi",ar:"ما تضحكش عليا",ph:"ma tadh-hakch a-li-ya"},
+  {i:"u41h",tn:"Bech nmout bel dha7k",fr:"Je vais mourir de rire",ar:"باش نموت بالضحك",ph:"béch n-mout bel dhahk"}]},
+ {id:"u42",lvl:"C1",name:"Tounes el khadhra",sub:"Culture & identité",emoji:"🇹🇳",items:[
+  {i:"u42a",tn:"Tounes el khadhra",fr:"La Tunisie la verte",ar:"تونس الخضراء",ph:"tou-nes el khadh-ra"},
+  {i:"u42b",tn:"El mdina el 3ati9a",fr:"La vieille médina",ar:"المدينة العتيقة",ph:"el m-di-na el a-ti-ka"},
+  {i:"u42c",tn:"Sidi Bou Said",fr:"Sidi Bou Saïd",ar:"سيدي بو سعيد",ph:"si-di bou sa-id"},
+  {i:"u42d",tn:"El yasmin",fr:"Le jasmin",ar:"الياسمين",ph:"el yas-min"},
+  {i:"u42e",tn:"Ramadhan karim",fr:"Bon ramadan",ar:"رمضان كريم",ph:"ra-ma-dhan ka-rim"},
+  {i:"u42f",tn:"3idek mabrouk",fr:"Bonne fête de l'Aïd",ar:"عيدك مبروك",ph:"i-dek mab-rouk"},
+  {i:"u42g",tn:"El malouf",fr:"Le malouf (musique trad.)",ar:"المالوف",ph:"el ma-louf"},
+  {i:"u42h",tn:"9ahwa 3arbi",fr:"Un café turc (à l'arabe)",ar:"قهوة عربي",ph:"kah-wa ar-bi"}]},
+ {id:"u43",lvl:"C1",name:"Na7ki felsafa",sub:"Discuter en profondeur",emoji:"🧠",items:[
+  {i:"u43a",tn:"Fel 7a9i9a",fr:"En vérité",ar:"في الحقيقة",ph:"fel ha-ki-ka"},
+  {i:"u43b",tn:"El moujtama3",fr:"La société",ar:"المجتمع",ph:"el mouj-ta-maa"},
+  {i:"u43c",tn:"El 7ayet haka",fr:"La vie est ainsi",ar:"الحياة هكة",ph:"el ha-yet ha-ka"},
+  {i:"u43d",tn:"Kol wa7ed w rayou",fr:"Chacun son avis",ar:"كل واحد ورايو",ph:"kol wa-hed ou ra-you"},
+  {i:"u43e",tn:"El ma3na",fr:"Le sens, la signification",ar:"المعنى",ph:"el maa-na"},
+  {i:"u43f",tn:"Net3allem men ghaltati",fr:"J'apprends de mes erreurs",ar:"نتعلم من غلطاتي",ph:"net-al-lem men ghal-ta-ti"},
+  {i:"u43g",tn:"Ezzman yetbaddel",fr:"Les temps changent",ar:"الزمان يتبدل",ph:"ez-z-men yet-bad-del"},
+  {i:"u43h",tn:"3ich 7yetek",fr:"Vis ta vie",ar:"عيش حياتك",ph:"ich h-yé-tek"},
+  {i:"u43i",tn:"El mouhem el sa77a",fr:"L'important c'est la santé",ar:"المهم الصحة",ph:"el mou-hem es-sah-ha"}]}
 ];
 const ALL=UNITS.flatMap(u=>u.items);
 const byId={};ALL.forEach(x=>byId[x.i]=x);
@@ -251,6 +609,7 @@ function load(){
  try{settings=JSON.parse(localStorage.getItem("derja-settings"))}catch(e){}
  if(!settings)settings={voiceURI:"",rate:0.8,apiKey:""};
  settings.elKey=settings.elKey||"";settings.elVoice=settings.elVoice||"m";
+ settings.scen=settings.scen||"libre";settings.samiLvl=settings.samiLvl||"deb";
  try{talk=JSON.parse(localStorage.getItem("derja-talk"))||[]}catch(e){talk=[]}
  rollDay();
 }
@@ -341,9 +700,71 @@ function mkBuild(item){
  const pool=[...new Set(ALL.filter(x=>x.i!==item.i).flatMap(x=>x.tn.split(" ")).filter(w=>!words.includes(w)))];
  const chips=shuffle([...words,...sample(pool,Math.min(3,pool.length))]).map((w,ix)=>({w,ix}));
  return{t:"build",item,chips,answer:words.join(" ")}}
+function mkSpeak(item){return{t:"speak",item}}
+const canSpeak=()=>!!settings.elKey&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!!window.MediaRecorder;
+
+/* --- Prononciation : enregistrement + transcription + score --- */
+let mediaRec=null,recChunks=[],recStream=null;
+function normAr(s){return (s||"").replace(/[\u064B-\u0652\u0670\u0640]/g,"")
+ .replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+ .replace(/[^\u0621-\u064A\s]/g," ").replace(/\s+/g," ").trim()}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+ let prev=Array.from({length:n+1},(_,j)=>j),cur=new Array(n+1);
+ for(let i=1;i<=m;i++){cur[0]=i;
+  for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+  [prev,cur]=[cur,prev]}
+ return prev[n]}
+function simScore(target,heard){
+ const t=normAr(target),h=normAr(heard);
+ if(!h)return 0;
+ const r=1-lev(t,h)/Math.max(t.length,h.length,1);
+ const tw=t.split(" "),hw=h.split(" ");
+ let hit=0;
+ tw.forEach(w=>{if(hw.some(x=>1-lev(w,x)/Math.max(w.length,x.length,1)>=0.6))hit++});
+ return Math.max(r,hit/Math.max(tw.length,1))}
+async function sttTranscribe(blob){
+ const fd=new FormData();
+ fd.append("file",blob,"rec."+(blob.type.includes("mp4")?"m4a":"webm"));
+ fd.append("model_id","scribe_v1");
+ fd.append("language_code","ar");
+ const r=await fetch("https://api.elevenlabs.io/v1/speech-to-text",{
+  method:"POST",headers:{"xi-api-key":settings.elKey},body:fd});
+ if(!r.ok)throw new Error("STT "+r.status);
+ const d=await r.json();return d.text||""}
+
 
 /* ============ APP (actions) ============ */
 const APP={};
+APP.recStart=async()=>{
+ try{
+  recStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mime=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(m=>MediaRecorder.isTypeSupported(m))||"";
+  mediaRec=new MediaRecorder(recStream,mime?{mimeType:mime}:undefined);
+  recChunks=[];
+  mediaRec.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};
+  mediaRec.onstop=async()=>{
+   const blob=new Blob(recChunks,{type:mediaRec.mimeType||"audio/webm"});
+   recStream.getTracks().forEach(t=>t.stop());
+   session.rec="busy";render();
+   try{
+    const heard=await sttTranscribe(blob);
+    const ex=session.queue[session.idx];
+    session.heard=heard;
+    session.score=simScore(ex.item.ar,heard);
+    session.rec="done";
+    if(session.score>=0.55){check(true,ex.item.tn)}else{render()}
+   }catch(e){
+    session.rec="err";
+    session.errMsg=String(e.message||e).includes("401")?"Ta clé ElevenLabs n'a pas l'accès Speech to Text — crée une clé sans restriction (ou ajoute Speech to Text : Access).":"Erreur d'analyse, réessaie.";
+    render()}
+  };
+  mediaRec.start();
+  session.rec="rec";render();
+ }catch(e){session.rec="err";session.errMsg="Micro refusé ou indisponible. Autorise le micro pour cette app.";render()}};
+APP.recStop=()=>{try{mediaRec&&mediaRec.state!=="inactive"&&mediaRec.stop()}catch(e){}};
+APP.recRetry=()=>{session.rec=null;session.heard=null;session.score=0;session.errMsg=null;render()};
+APP.speakFail=()=>{const ex=session.queue[session.idx];session.rec=null;session.heard=null;check(false,ex.item.tn)};
+APP.speakSkip=()=>{session.rec=null;session.heard=null;APP.next()};
 APP.setTab=t=>{tab=t;session=null;render()};
 APP.showSounds=()=>{$("modal")?.remove();document.body.insertAdjacentHTML("beforeend",soundsModal())};
 APP.closeModal=()=>{$("modal")?.remove();if(state.firstRun){state.firstRun=false;saveState()}};
@@ -357,11 +778,15 @@ APP.startLesson=k=>{
  q=q.concat(shuffle([
   ...fresh.map(it=>Math.random()<0.5?mkBuild(it):mkMCQ(it,"tn")),
   ...warm.map(it=>mkMCQ(it,Math.random()<0.5?"fr":"tn"))]));
+ if(canSpeak())q=q.concat(sample(fresh,Math.min(2,fresh.length)).map(mkSpeak));
  session={mode:"lesson",queue:q,idx:0,answered:0,mistakes:0,results:{},newIds:fresh.map(f=>f.i),chips:[],picked:null,feedback:null,finished:false,xp:0};
  render()};
 APP.startReview=()=>{
  const due=sample(dueItems(),12);
- session={mode:"review",queue:due.map(it=>Math.random()<0.35?mkBuild(it):mkMCQ(it,Math.random()<0.5?"fr":"tn")),
+ session={mode:"review",queue:due.map(it=>{
+   const r=Math.random();
+   if(canSpeak()&&r<0.25)return mkSpeak(it);
+   return r<0.6?mkMCQ(it,Math.random()<0.5?"fr":"tn"):mkBuild(it)}),
   idx:0,answered:0,mistakes:0,results:{},newIds:[],chips:[],picked:null,feedback:null,finished:false,xp:0};
  render()};
 APP.quit=()=>{session=null;render()};
@@ -381,7 +806,9 @@ APP.chipRm=ix=>{session.chips=session.chips.filter(c=>c.ix!==ix);render()};
 APP.verify=()=>{const ex=session.queue[session.idx];
  check(session.chips.map(c=>c.w).join(" ")===ex.answer,ex.answer)};
 APP.next=()=>{
- session.feedback=null;session.picked=null;session.chips=[];session.answered++;
+ session.feedback=null;session.picked=null;session.chips=[];
+ session.rec=null;session.heard=null;session.score=0;session.errMsg=null;
+ session.answered++;
  if(session.idx+1>=session.queue.length){
   session.finished=true;
   const okCount=Object.values(session.results).filter(Boolean).length;
@@ -415,6 +842,19 @@ APP.reset=()=>{if(confirm("Tout effacer (XP, streak, progression, chat) ?")){
  state={xp:0,streak:0,lastGoalDay:null,day:localDate(),dayXp:0,srs:{},firstRun:false};talk=[];render()}};
 
 /* ============ SAMI (API Anthropic, clé perso) ============ */
+const SCEN={
+ libre:{lbl:"💬 Libre",role:"Discussion libre entre potes.",seed:"3aslema Yamaru ! Chnowa el jaw ? (Salut ! Quoi de neuf ?)"},
+ taxi:{lbl:"🚕 Taxi",role:"Tu joues un chauffeur de taxi a Tunis. Yamaru est ton client : demande ou il va, discute du trajet et du prix, fais la conversation comme un vrai taxiste tunisien.",seed:"3aslema ! Tfadhal, win bech temchi ? (Salut ! Monte, tu vas où ?)"},
+ souk:{lbl:"🧺 Souk",role:"Tu joues un vendeur au souk de la medina. Yamaru veut acheter : annonce des prix trop chers, laisse-le marchander, joue le jeu du marchandage tunisien.",seed:"Marhbe bik ! Chnowa t7eb techri ? (Bienvenue ! Tu veux acheter quoi ?)"},
+ cafe:{lbl:"☕ Café",role:"Tu joues un serveur dans un cafe populaire de Tunis. Prends la commande, propose des choses, fais la discussion.",seed:"3aslema ! Chnowa njiblek ? (Salut ! Je t'apporte quoi ?)"},
+ famille:{lbl:"👨‍👩‍👧 Famille",role:"Tu joues le cousin tunisien de Yamaru qui l'accueille a la maison a Sfax. Tres chaleureux : propose a manger, pose des questions sur sa vie en France et a Prague.",seed:"Marhbe marhbe ! Twa7achnek ! Kol, kol ! (Bienvenue ! Tu nous as manqué ! Mange, mange !)"},
+ foot:{lbl:"⚽ Foot",role:"Tu joues un pote tunisien fan de foot. Debats avec Yamaru des matchs, du montakheb tunisien, des joueurs, avec passion et mauvaise foi amicale.",seed:"Choft el match lbera7 ?! (T'as vu le match hier ?!)"}};
+const SAMI_LVL={
+ deb:{lbl:"A · Débutant",rule:"Messages de 1 a 2 phrases TRES simples, vocabulaire de base. Traduis TOUT en francais entre parentheses apres chaque phrase."},
+ mid:{lbl:"B · Inter",rule:"Messages de 2 a 3 phrases. Ne traduis entre parentheses que les mots difficiles. Introduis du vocabulaire nouveau progressivement."},
+ pro:{lbl:"C · Avancé",rule:"Parle naturellement en derja tunisienne authentique avec expressions idiomatiques et argot de rue. AUCUNE traduction sauf si on te la demande. Corrige systematiquement ses erreurs (ligne ✏️) et pousse-le a developper ses reponses."}};
+APP.setScen=s=>{settings.scen=s;saveSettings();talk=[{role:"intro",content:SCEN[s].seed}];saveTalk();render()};
+APP.setSamiLvl=l=>{settings.samiLvl=l;saveSettings();render()};
 let busy=false;
 APP.send=async()=>{
  const inp=$("talkInput");const text=(inp?.value||"").trim();
@@ -423,8 +863,9 @@ APP.send=async()=>{
   talk.push({role:"user",content:text},{role:"assistant",content:"Semma7ni ! Pour que je réponde sur le site, ajoute ta clé API Anthropic dans l'onglet Enti 🇹🇳 (section Sami). (console.anthropic.com → API keys)"});
   saveTalk();render();return}
  talk.push({role:"user",content:text});busy=true;saveTalk();render();
- const vocab=learnedItems().slice(0,60).map(x=>x.tn+" = "+x.fr).join(" | ");
- const system="Tu es Sami, un jeune tunisien de Tunis, chaleureux et marrant. Tu fais pratiquer le tunisien PARLÉ à ton ami français Yamaru, débutant complet.\nRègles strictes :\n- Réponds d'abord en tunisien écrit en lettres latines (style SMS tunisien avec 3, 7, 9), PUIS la traduction française entre parenthèses juste en dessous.\n- Messages très courts : 1 à 2 phrases max, vocabulaire ultra simple de débutant.\n- S'il écrit en français, encourage-le à réessayer en tunisien mais réponds quand même.\n- S'il fait une erreur en tunisien, corrige gentiment en une ligne commençant par ✏️.\n- Termine toujours par une petite question simple pour relancer.\n- Utilise en priorité ce vocabulaire qu'il connaît déjà : "+(vocab||"salutations de base");
+ const vocab=learnedItems().slice(0,80).map(x=>x.tn+" = "+x.fr).join(" | ");
+ const sc=SCEN[settings.scen]||SCEN.libre,lv=SAMI_LVL[settings.samiLvl]||SAMI_LVL.deb;
+ const system="Tu es Sami, un jeune tunisien de Tunis, chaleureux et marrant. Tu fais pratiquer le tunisien PARLE a ton ami francais Yamaru.\nSCENARIO EN COURS : "+sc.role+" Tu as ouvert la conversation en disant : \""+sc.seed+"\". Reste dans ce role.\nNIVEAU DE L'ELEVE : "+lv.rule+"\nRegles :\n- Reponds toujours en tunisien ecrit en lettres latines (style SMS tunisien avec 3, 7, 9).\n- S'il ecrit en francais, encourage-le a reessayer en tunisien mais reponds quand meme.\n- S'il fait une erreur en tunisien, corrige gentiment en une ligne commencant par ✏️.\n- Termine toujours par une question pour relancer.\n- Vocabulaire qu'il connait deja : "+(vocab||"salutations de base");
  try{
   const res=await fetch("https://api.anthropic.com/v1/messages",{
    method:"POST",
@@ -465,14 +906,17 @@ function nav(){
 }
 
 function renderLearn(){
+ const LVLS={A1:"NIVEAU A1 · Survivre",A2:"NIVEAU A2 · Le quotidien",B1:"NIVEAU B1 · Raconter & ressentir",B2:"NIVEAU B2 · Débattre & vanner",C1:"NIVEAU C1 · Parler comme un Tounsi"};
  return `<div class="wrap">
   <div class="h2" style="margin-top:22px">3aslema Yamaru 👋</div>
-  <p class="sub">La rue des portes bleues — une porte = une famille d'expressions.</p>
+  <p class="sub">La rue des portes bleues — de A1 à C1, une porte après l'autre.</p>
   <div style="margin-top:20px">
   ${UNITS.map((u,k)=>{
    const learned=learnedInUnit(u),total=u.items.length;
    const unlocked=unitUnlocked(k),complete=learned===total;
-   return `<button class="door ${k%2?"odd":"even"} ${unlocked?"":"locked"} ${complete?"done":""}"
+   const lv=u.lvl||"A1",prev=k>0?(UNITS[k-1].lvl||"A1"):null;
+   const head=lv!==prev?`<div style="text-align:center;margin:${k?"30px":"4px"} 0 20px"><span class="fd" style="font-weight:800;font-size:14px;color:var(--jasmin);letter-spacing:2px">— ${LVLS[lv]} —</span></div>`:"";
+   return head+`<button class="door ${k%2?"odd":"even"} ${unlocked?"":"locked"} ${complete?"done":""}"
      ${unlocked?`onclick="APP.startLesson(${k})"`:"disabled"}>
     <div class="top"><span class="emoji">${unlocked?u.emoji:"🔒"}</span>
      <div style="flex:1"><div class="t">${esc(u.name)}</div><div class="s">${esc(u.sub)}</div></div>
@@ -505,8 +949,14 @@ function renderTalk(){
  const first=`<div class="msg">3aslema Yamaru ! Labès ?<br><span class="trad">(Salut Yamaru ! Ça va ?)</span></div>`;
  return `<div class="wrap" style="padding-bottom:130px">
   <div class="h2" style="margin-top:22px">A7ki m3a Sami 💬</div>
-  <p class="sub">Ton pote tunisien virtuel. Écris en tunisien (ou en français si tu bloques), il te corrige.</p>
-  <div id="chat" style="margin-top:16px">
+  <p class="sub">Choisis un scénario et ton niveau — Sami joue le rôle et te corrige.</p>
+  <div class="pillrow" style="margin-top:10px">
+   ${Object.entries(SCEN).map(([k,v])=>`<button class="pill ${settings.scen===k?"on":""}" onclick="APP.setScen('${k}')">${v.lbl}</button>`).join("")}
+  </div>
+  <div class="pillrow" style="margin-top:6px">
+   ${Object.entries(SAMI_LVL).map(([k,v])=>`<button class="pill ${settings.samiLvl===k?"on":""}" onclick="APP.setSamiLvl('${k}')">${v.lbl}</button>`).join("")}
+  </div>
+  <div id="chat" style="margin-top:14px">
    ${talk.length?"":first}
    ${talk.map(m=>`<div class="msg ${m.role==="user"?"me":""}">${esc(m.content)}</div>`).join("")}
    ${busy?`<div class="msg" style="color:var(--dim)">Sami yekteb…</div>`:""}
@@ -529,7 +979,7 @@ function renderMe(){
    <div class="stat"><div class="l">🔥 Streak</div><div class="v">${streakLive()} jour${streakLive()>1?"s":""}</div></div>
    <div class="stat"><div class="l">⭐ XP total</div><div class="v">${state.xp}</div></div>
    <div class="stat"><div class="l">🗣 Expressions</div><div class="v">${li.length}/${ALL.length}</div></div>
-   <div class="stat"><div class="l">👑 Portes finies</div><div class="v">${doors}/10</div></div>
+   <div class="stat"><div class="l">👑 Portes finies</div><div class="v">${doors}/${UNITS.length}</div></div>
   </div>
 
   <div class="card" style="margin-top:18px">
@@ -569,7 +1019,7 @@ function renderMe(){
   <button class="opt" style="margin-top:14px" onclick="APP.showSounds()">🔤 Revoir le guide des sons (3 · 7 · 9)</button>
   <p class="mut">💾 Ta progression est enregistrée dans le navigateur de cet appareil. Garde le même navigateur et ne vide pas ses données de site.</p>
   <button style="width:100%;padding:13px;border-radius:16px;background:none;border:1px solid var(--harissa);color:var(--harissa);font-size:14px;margin-top:14px" onclick="APP.reset()">Réinitialiser ma progression</button>
-  <p class="mut" style="text-align:center;margin-top:16px">DERJA v1 · fait avec Claude 🤝</p>
+  <p class="mut" style="text-align:center;margin-top:16px">DERJA v3 · fait avec Claude 🤝</p>
  </div>`;
 }
 
@@ -612,7 +1062,7 @@ function renderSession(){
     if(s.feedback){if(o.ok)cls+=" good";else if(s.picked===k)cls+=" bad"}
     return `<button class="${cls}" ${s.feedback?"disabled":`onclick="APP.pick(${k})"`}>${esc(o.label)}</button>`}).join("")}
   </div>`;
- }else{
+ }else if(ex.t==="build"){
   const selIx=new Set(s.chips.map(c=>c.ix));
   body=`<p class="mut">Assemble en tunisien :</p>
   <div class="fd" style="font-size:26px;font-weight:800;margin-top:6px">${esc(ex.item.fr)}</div>
@@ -624,6 +1074,43 @@ function renderSession(){
    ${ex.chips.filter(c=>!selIx.has(c.ix)).map(c=>`<button class="chip" ${s.feedback?"disabled":`onclick="APP.chipAdd(${c.ix})"`}>${esc(c.w)}</button>`).join("")}
   </div>
   ${s.feedback?"":`<div style="margin-top:26px"><button class="btn" ${s.chips.length?"":"disabled"} onclick="APP.verify()">Vérifier</button></div>`}`;
+ }else{
+  const pctScore=Math.round((s.score||0)*100);
+  body=`<p style="color:var(--jasmin);font-weight:600;letter-spacing:1px;font-size:13px">🎤 PRONONCIATION</p>
+  <p class="mut" style="margin-top:8px">Écoute, puis lis la phrase à voix haute :</p>
+  <div class="card" style="margin-top:12px">
+   <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+    <div class="fd" style="font-size:30px;font-weight:800;line-height:1.15">${esc(ex.item.tn)}</div>
+    <button class="spk" onclick="APP.speakItem('${ex.item.i}')">🔊</button>
+   </div>
+   <p style="color:var(--bleu);font-size:15px;margin:8px 0 0">🗣 ${esc(ex.item.ph)}</p>
+   <p class="mut" style="margin:6px 0 0">${esc(ex.item.fr)}</p>
+  </div>
+  ${!s.feedback?`
+  <div style="margin-top:24px;text-align:center">
+   ${!s.rec?`<button class="mic" onclick="APP.recStart()">🎤</button>
+    <p class="mut" style="margin-top:10px">Touche pour t'enregistrer</p>
+    <button class="linkish" style="margin-top:14px" onclick="APP.speakSkip()">Passer cet exercice</button>`
+   :s.rec==="rec"?`<button class="mic rec" onclick="APP.recStop()">■</button>
+    <p style="color:var(--harissa);margin-top:10px;font-weight:700">Je t'écoute… touche pour arrêter</p>`
+   :s.rec==="busy"?`<div class="mic" style="opacity:.5">⏳</div>
+    <p class="mut" style="margin-top:10px">Analyse de ta prononciation…</p>`
+   :s.rec==="err"?`<p style="color:var(--harissa);margin-top:6px">${esc(s.errMsg||"Erreur")}</p>
+    <div style="display:flex;gap:10px;margin-top:14px">
+     <button class="btn" style="flex:1;padding:12px;font-size:15px" onclick="APP.recRetry()">🎤 Réessayer</button>
+     <button class="btn" style="flex:1;padding:12px;font-size:15px;background:var(--line);color:var(--chaux)" onclick="APP.speakSkip()">Passer</button>
+    </div>`
+   :`<div class="card" style="text-align:left">
+     <p class="fd" style="font-size:26px;font-weight:800;margin:0;color:var(--harissa)">${pctScore}%</p>
+     <p class="mut" style="margin:6px 0 0">Pas encore ça — j'ai entendu : « ${esc(s.heard||"…")} »</p>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+     <button class="btn" style="flex:1;padding:12px;font-size:15px" onclick="APP.recRetry()">🎤 Réessayer</button>
+     <button class="btn" style="flex:1;padding:12px;font-size:15px;background:var(--line);color:var(--chaux)" onclick="APP.speakFail()">Continuer</button>
+    </div>`}
+  </div>`:s.score?`<div class="card" style="margin-top:20px;text-align:center">
+    <p class="fd" style="font-size:30px;font-weight:800;margin:0;color:var(--menthe)">${pctScore}% 🎉</p>
+   </div>`:""}`;
  }
  const fb=s.feedback?`<div id="fb" class="${s.feedback.ok?"ok":"ko"}"><div class="in">
    <div class="ttl" style="color:${s.feedback.ok?"var(--menthe)":"var(--harissa)"}">${s.feedback.ok?"Behi ! ✅":"Le, mouch heka ❌"}</div>
